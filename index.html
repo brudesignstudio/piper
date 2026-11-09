@@ -118,6 +118,9 @@ textarea{resize:vertical;min-height:200px;line-height:1.45;font-size:14px}
 textarea.short{min-height:96px;font-family:var(--f-mono);font-size:13px}
 #g-rules{min-height:150px;font-size:13px}
 #s-prompt{min-height:260px;font-size:13px}
+.s-test{margin-top:14px}
+#s-test-note{display:block;margin:4px 0 0 26px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+#view-stalk.testing .qs .field:has(#s-agency),#view-stalk.testing .qs .field:has(#s-date){opacity:.4}
 input[type=date],input[type=time]{color-scheme:dark}
 .lede{margin:0;font-size:13.5px;color:var(--muted);max-width:62ch}
 a.btn{text-decoration:none;color:inherit}
@@ -563,10 +566,10 @@ main > section[role="tabpanel"]:not(.home){min-height:100vh;min-height:100dvh}
 .job-table td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .job-table th.tp{white-space:normal;min-width:92px;line-height:1.25;vertical-align:bottom}
 .job-table select{padding:5px 8px;font-size:13px;width:auto}
-/* Status: Filled is red and Closed Won is green, the same in every look, so these two read at a glance */
-select.st-filled{background-color:#C62828 !important;border-color:#C62828 !important;color:#fff !important;font-weight:600}
+/* Status: Filled and Pulled by Coworker are red, Closed Won is green, the same in every look, so these read at a glance */
+select.st-filled,select.st-coworker{background-color:#C62828 !important;border-color:#C62828 !important;color:#fff !important;font-weight:600}
 select.st-won{background-color:#15803D !important;border-color:#15803D !important;color:#fff !important;font-weight:600}
-select.st-filled option,select.st-won option{background:var(--surface);color:var(--ink);font-weight:400}
+select.st-filled option,select.st-coworker option,select.st-won option{background:var(--surface);color:var(--ink);font-weight:400}
 .table-scroll{overflow-x:auto;position:relative}
 .dash-empty{border:1px dashed var(--line-strong);border-radius:8px;padding:14px;font-size:13px;color:var(--muted)}
 .ci-head,.ci-row{display:grid;grid-template-columns:72px 1.1fr 1.2fr 1.1fr 1.4fr 1.6fr 52px;gap:8px;align-items:start}
@@ -683,6 +686,9 @@ button.tile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .job-search{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .job-search input{flex:1;min-width:0}
 .job-search small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.job-search .job-sort{white-space:nowrap;flex:none;font-size:13px;padding:7px 12px}
+.job-search .job-sort b{font-weight:600}
+@media (max-width:620px){.job-search{flex-wrap:wrap}.job-search input{flex-basis:100%}}
 .job-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;font-size:13px}
 .job-tools b{margin-right:4px}
 .job-tools .btn{padding:6px 10px;font-size:12.5px}
@@ -1959,6 +1965,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
             <label class="sr" for="d-job-q">Search every job</label>
             <input type="search" id="d-job-q" placeholder="Search companies, positions, contacts or candidates" autocomplete="off">
             <small id="d-job-count"></small>
+            <button type="button" class="btn ghost job-sort" id="d-job-sort" title="Sort by the date of the last touchpoint"></button>
           </div>
           <div class="job-tools" id="d-job-tools" hidden></div>
           <div id="d-job-dups"></div>
@@ -2030,7 +2037,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
               <div class="field">
                 <label class="sr" for="g-rules">Format rules sent with every prompt</label>
                 <textarea id="g-rules" rows="7"></textarea>
-                <div class="row"><span class="hint grow">Edits here are remembered in this browser.</span><button type="button" class="btn ghost" id="g-rules-reset">Reset to default</button></div>
+                <div class="row"><span class="hint grow">Edits here are remembered in this browser. Every prompt also asks ChatGPT to find the niche within the niche (like pVAD within structural heart) and build the string around people already in it.</span><button type="button" class="btn ghost" id="g-rules-reset">Reset to default</button></div>
               </div>
             </details>
           </div>
@@ -2408,6 +2415,8 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
                 <input type="date" id="s-date">
               </div>
             </div>
+            <label class="check s-test"><input type="checkbox" id="s-test" aria-describedby="s-test-note"> I'm running an internal test</label>
+            <span class="hint" id="s-test-note">My own job post: there's no agency, link or posting date. PIPER's prompt checks how easily a competitor could work out the client.</span>
           </div>
 
           <div class="step">
@@ -2799,9 +2808,19 @@ rulesEl.value = store.get("md.rules", DEFAULT_RULES);
 rulesEl.addEventListener("input", () => store.set("md.rules", rulesEl.value));
 $("#g-rules-reset").addEventListener("click", () => { rulesEl.value = DEFAULT_RULES; store.set("md.rules", DEFAULT_RULES); });
 
+/* Always sent, whatever the editable rules say: find the niche inside the niche (pVAD inside structural heart) and build the
+   string around people who already live in it, then layer on the job's requirements */
+const HYPER_NICHE = `FIND THE NICHE WITHIN THE NICHE FIRST (think it through, but don't show this work: the reply is still only the Boolean string)
+1. Name the broad niche this role sits in (for example: structural heart).
+2. Name the hyper-niche inside it that this exact role lives in (for example: pVAD, percutaneous ventricular assist devices, within structural heart). Work it out from the job description, the company's About section, its products and its competitors.
+3. Build the string around someone who already has hands-on experience in that hyper-niche: a required AND group made of the hyper-niche's own language, such as its device and therapy names, acronyms, procedures, and the competing companies and products in that exact space.
+4. Then add the job's must-haves (title variations, the key skills and credentials from the job description, and the location) so the people it finds also check most, if not all, of the requirements.
+5. Don't widen back out to the broad niche. Broad-niche terms can support the hyper-niche group, never replace it.`;
 function chatgptPrompt(){
   const role = roleEl.value.trim(), industry = indEl.value.trim(), geo = geoEl.value.trim(), jd = jdEl.value.trim(), about = aboutEl.value.trim();
   return `${(rulesEl.value.trim() || DEFAULT_RULES)}
+
+${HYPER_NICHE}
 
 RIG
 Role: ${role || "(see job description)"}
@@ -4492,7 +4511,21 @@ Important Rules
 
 Final goal: Deliver a concise, evidence-backed shortlist of the most likely end clients behind this agency's job postings from the past 30 days, suitable for quick review and business development research.`;
 
-const S = Object.assign({ agency:"", jd:"", company:"", position:"" }, store.get("md.stalk", {}));
+const S = Object.assign({ agency:"", jd:"", company:"", position:"", test:false }, store.get("md.stalk", {}));
+/* Internal test: the user's own job post, with no agency, link or posting date. The prompt plays a competing recruiter
+   trying to name the client, then lists the giveaways and how to blur them */
+const STALK_TEST_PROMPT = `Job Ad Anonymity Test
+
+I'm a recruiter. I wrote the job ad below for one of my clients, and I want to make sure a competing recruiter can't easily work out who the client is. There is no agency name, no link and no posting date to go on, only the ad itself. Today's date is [TODAY'S DATE].
+
+Play the competitor. Do the research a competing recruiter would do: search the ad's distinctive phrases, products, technologies, team and reporting lines, location and site clues, company size, recent funding, launches or facility news, and matching vacancies posted directly by employers or by other agencies. Use real, current web sources, not memory alone, and never invent sources or evidence.
+
+Reply with:
+1. Verdict: how identifiable this ad is. EASY (a competitor could name the client in minutes), POSSIBLE (a determined competitor could narrow it to a few), or SAFE (no reliable way to tell).
+2. Best guesses: up to 3 companies, each with a confidence % and the evidence pointing there, with links. If you can't narrow it down, say so plainly.
+3. Giveaways: quote each phrase or detail in the ad that narrows the field and say why (a unique product or technology, an exact city or site, headcount or team size, a reporting line, funding stage, wording copied from the client's own posting, and so on). Most revealing first.
+4. Fixes: for each giveaway, a rewrite that blurs it while keeping the ad attractive to the right candidates.
+5. The full ad again with every fix applied.`;
 function saveS(){ store.set("md.stalk", S); }
 const sPrompt = $("#s-prompt"), sDate = $("#s-date"), sJd = $("#s-jd");
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -4502,8 +4535,15 @@ function longDate(iso){
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" });
 }
 function updateStalkCount(){ const n = wordCount(sJd.value); $("#s-jd-count").textContent = n ? `${n} words` : ""; }
+function stalkTestUi(){
+  const on = !!S.test;
+  $("#s-test").checked = on; $("#view-stalk").classList.toggle("testing", on);
+  $("#s-agency").disabled = on; sDate.disabled = on;
+  sJd.placeholder = on ? "Paste your own job post here\u2026" : "Paste the agency's job ad here\u2026";
+}
 function renderStalk(){
   ["agency","jd","company","position"].forEach(k => { $("#s-" + k).value = S[k]; });
+  stalkTestUi();
   sDate.value = isoToday();   // always starts on today; change it for this visit only
   sPrompt.value = store.get("md.stalk.prompt", DEFAULT_STALK_PROMPT);
   updateStalkCount();
@@ -4512,10 +4552,17 @@ function renderStalk(){
   const el = $("#s-" + k);
   el.addEventListener("input", () => { S[k] = el.value; saveS(); if (k === "jd") updateStalkCount(); });
 });
+$("#s-test").addEventListener("change", e => { S.test = e.target.checked; saveS(); stalkTestUi(); if (S.test) sJd.focus({ preventScroll:true }); });
 sPrompt.addEventListener("input", () => store.set("md.stalk.prompt", sPrompt.value));
 $("#s-prompt-reset").addEventListener("click", () => { sPrompt.value = DEFAULT_STALK_PROMPT; store.set("md.stalk.prompt", DEFAULT_STALK_PROMPT); });
 
 function stalkPrompt(){
+  if (S.test) return `${STALK_TEST_PROMPT.replace(/\[TODAY'S DATE\]/g, longDate(isoToday()))}
+
+MY JOB AD
+"""
+${S.jd.trim()}
+"""`;
   const agency = S.agency.trim(), today = longDate(sDate.value) || longDate(isoToday()), jd = S.jd.trim();
   const body = (sPrompt.value.trim() || DEFAULT_STALK_PROMPT)
     .replace(/\[RECRUITMENT AGENCY\]/g, agency).replace(/\[TODAY'S DATE\]/g, today);
@@ -4528,6 +4575,7 @@ ${jd}
 """` : body;
 }
 function stalkReady(){
+  if (S.test){ if (S.jd.trim()) return true; toast("Paste your job post first"); sJd.focus(); return false; }
   if (!S.agency.trim()){ toast("Add the recruitment agency first"); $("#s-agency").focus(); return false; }
   return true;
 }
@@ -4557,8 +4605,8 @@ $("#s-to-middleton").addEventListener("click", () => {
   $("#m-link").focus({ preventScroll:true });
 });
 $("#s-clear").addEventListener("click", () => {
-  Object.assign(S, { agency:"", jd:"", company:"", position:"" }); saveS(); renderStalk();
-  toast("Cleared"); $("#s-agency").focus();
+  Object.assign(S, { agency:"", jd:"", company:"", position:"" }); saveS(); renderStalk();   // The internal-test box stays as it was
+  toast("Cleared"); (S.test ? sJd : $("#s-agency")).focus();
 });
 
 /* ---------- Clipboard helpers ---------- */
@@ -5131,7 +5179,8 @@ $("#mind-wrap").addEventListener("click", () => openPanel(true));
 $("#mind-wrap").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openPanel(true); } });
 $("#sign-out").addEventListener("click", showGate);
 $("#ctl-voice").addEventListener("click", () => { setVoice(!VOICE.on); toast(VOICE.on ? "Voice on" : "Voice off"); });
-$("#hud-date").textContent = new Date().toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", year:"numeric" }).toUpperCase();
+const setHudDate = () => { $("#hud-date").textContent = new Date().toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", year:"numeric" }).toUpperCase(); };
+setHudDate();
 
 /* =========================================================
    PIPELINE DATA \u2014 the pasted sheet, the saved entries, and what's logged here
@@ -5147,9 +5196,9 @@ const dd = n => n == null ? "\u2014" : n + "d";
 const jobKey = (c, p) => norm(c) + "|" + norm(p);
 const mgrKey = (m, company) => m.email && /@/.test(m.email) ? norm(m.email) : "n:" + norm(m.name || m.title || m.phone) + "@" + norm(company);
 const FOLLOW_UP_DAYS = 3;
-const STATUS = { pursuing:"Trying to pull", pulled:"Pulled", won:"Closed Won", filled:"Filled / unavailable", bigwheel:"No job ATM / Big Wheel" };
+const STATUS = { pursuing:"Trying to pull", pulled:"Pulled", coworker:"Pulled by Coworker", won:"Closed Won", filled:"Filled / unavailable", bigwheel:"No job ATM / Big Wheel" };
 const isClosed = s => s === "filled" || s === "won";
-const notLive = s => isClosed(s) || s === "bigwheel";   // Nothing to pull right now, so no follow-ups or age on these
+const notLive = s => isClosed(s) || s === "bigwheel" || s === "coworker";   // Nothing for you to pull right now (a coworker has it), so no follow-ups or age on these
 
 /* Two ways of writing the same job come out the same here: "Acme, Inc." is "ACME" and "Sr. Mgr, Quality" is "Quality Senior Manager" */
 const CO_TAIL = /\s+(?:incorporated|inc|llc|ltd|limited|corp|corporation|co|company|plc|gmbh|llp|lp)$/;
@@ -5511,6 +5560,15 @@ const CLOCK_TZ = (() => {
   try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (z){ new Intl.DateTimeFormat("en-US", { timeZone:z }); return z; } } catch(_){}
   return "America/Los_Angeles";
 })();
+// Today's date and the time right now, in words: "Monday, November 9, 2026, 2:14 PM PST". Read fresh every time, never cached
+const nowWords = () => {
+  const d = new Date();
+  const day = d.toLocaleDateString("en-US", { timeZone:CLOCK_TZ, weekday:"long", month:"long", day:"numeric", year:"numeric" });
+  const time = d.toLocaleTimeString("en-US", { timeZone:CLOCK_TZ, hour:"numeric", minute:"2-digit", timeZoneName:"short" });
+  return { day, time };
+};
+// Her personality plus the live date and time, so anything she hands off knows what "today", "last week" and "four weeks" mean
+const persona = () => { const n = nowWords(); return `${PIPER_PERSONA}\n\nRight now it is ${n.day}, ${n.time}. Count every "days ago", follow-up and Big Wheel check-in from this date.`; };
 const clockHour = () => Number(new Intl.DateTimeFormat("en-US", { timeZone:CLOCK_TZ, hour:"numeric", hourCycle:"h23" }).format(new Date())) % 24;
 // Morning 5am to 11:59am, afternoon noon to 4:59pm, evening 5pm to 4:59am
 const dayPart = () => { const h = clockHour(); return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening"; };
@@ -5532,7 +5590,7 @@ function renderDash(){
   const due = todayList(P).filter(x => !x.done).length + tasksDue().length;
   $("#dash-say").textContent = `${fn ? fn + ", " : ""}${due ? `${due} thing${due === 1 ? "" : "s"} on today's list. ${due === 1 ? "It's" : "They're"} just below.` : "nothing's due today. Where to next?"}`;
   const tiles = [
-    { n:P.jobs.length, l:"Jobs tried to pull", v:"all", hi:true }, { n:by("pursuing"), l:"Still trying to pull", v:"pursuing" }, { n:by("pulled"), l:"Pulled", v:"pulled" },
+    { n:P.jobs.length, l:"Jobs tried to pull", v:"all", hi:true }, { n:by("pursuing"), l:"Still trying to pull", v:"pursuing" }, { n:by("pulled"), l:"Pulled", v:"pulled" }, ...(by("coworker") ? [{ n:by("coworker"), l:"Pulled by Coworker", v:"coworker" }] : []),
     ...(by("won") ? [{ n:by("won"), l:"Closed Won", v:"won" }] : []), { n:by("filled"), l:"Filled / unavailable", v:"filled" }, ...(by("bigwheel") ? [{ n:by("bigwheel"), l:"Big Wheel", v:"bigwheel" }] : []), { n:P.mgrs.length, l:"Hiring managers", v:"mgrs" }, { n:P.cands.length, l:"Candidates in play", v:"cands" }
   ];
   $("#d-tiles").innerHTML = tiles.map(t => `<button type="button" class="tile${t.hi ? " hi" : ""}${t.v !== "all" && t.v === JOBVIEW ? " on" : ""}" data-tile="${t.v}" aria-label="${t.n} ${esc(t.l)}. Jump to the list" title="Jump to the list"><b>${t.n}</b><span>${esc(t.l)}</span></button>`).join("");
@@ -5763,7 +5821,7 @@ function deepReadPrompt(){
   const resp = P.mgrs.filter(m => m.lastResp).map(m => `- ${m.title || "Manager"} at ${m.company}: ${RESP_LABEL[m.lastResp.t]} ${ago(daysSince(m.lastResp.d))}`).join("\n");
   const days = [];
   for (const d of workdays(10).reverse()){ const v = KPI.days[d]; if (v) days.push(`${d}: ` + KPI_DEFS.map(k => `${k.label} ${v[k.id] ?? "-"}`).join(", ")); }
-  return `${PIPER_PERSONA}
+  return `${persona()}
 
 Today is ${longDate(today)}. Here is my desk. Give me the 3 biggest things to fix this week, a call plan for tomorrow (who first and why), and one thing I'm doing well. Be specific and brief.
 
@@ -5899,6 +5957,7 @@ const jobContacts = (j, P) => [...j.mgrs].map(k => P.byMgr.get(k)).filter(Boolea
 const selectingIn = el => { const s = getSelection(); return !s.isCollapsed && el.contains(s.anchorNode); };
 /* What the panel is showing: every job, one status, or the people behind the top boxes. The boxes jump here and pick the view */
 let JOBVIEW = "all";
+let JOBSORT = store.get("md.jobsort", "recent") === "oldest" ? "oldest" : "recent";   // Every Job: last touchpoint newest first, or oldest first
 function showJobView(v){
   JOBVIEW = v; $("#d-job-q").value = "";   // A search left over from earlier would hide what you just asked for
   renderDash();
@@ -5923,20 +5982,21 @@ function renderCandView(P, q, host){
 function renderJobs(P){
   const host = $("#d-jobs"), q = norm($("#d-job-q").value), people = JOBVIEW === "mgrs" || JOBVIEW === "cands";
   const count = s => P.jobs.filter(j => j.status === s).length;
-  const views = [{ v:"all", l:"All jobs", n:P.jobs.length }, { v:"pursuing", l:"Still trying to pull", n:count("pursuing") }, { v:"pulled", l:"Pulled", n:count("pulled") }, { v:"won", l:"Closed Won", n:count("won") }, { v:"filled", l:"Filled / unavailable", n:count("filled") }, { v:"bigwheel", l:"Big Wheel", n:count("bigwheel") }, { v:"mgrs", l:"Hiring managers", n:P.mgrs.length }, { v:"cands", l:"Candidates in play", n:P.cands.length }];
+  const views = [{ v:"all", l:"All jobs", n:P.jobs.length }, { v:"pursuing", l:"Still trying to pull", n:count("pursuing") }, { v:"pulled", l:"Pulled", n:count("pulled") }, { v:"coworker", l:"Pulled by Coworker", n:count("coworker") }, { v:"won", l:"Closed Won", n:count("won") }, { v:"filled", l:"Filled / unavailable", n:count("filled") }, { v:"bigwheel", l:"Big Wheel", n:count("bigwheel") }, { v:"mgrs", l:"Hiring managers", n:P.mgrs.length }, { v:"cands", l:"Candidates in play", n:P.cands.length }];
   $("#d-job-views").innerHTML = views.filter(x => x.n || x.v === JOBVIEW || x.v === "all").map(x => `<button type="button" class="job-view" data-job-view="${x.v}" aria-pressed="${x.v === JOBVIEW}">${esc(x.l)}<b>${x.n}</b></button>`).join("");
   $("#d-jobs-h").textContent = JOBVIEW === "mgrs" ? "Hiring managers" : JOBVIEW === "cands" ? "Candidates in play" : "Every job";
   $("#d-jobs-note").textContent = people ? "Click a row to open the job" : "Click a job to view, edit or delete it. Tick two or more to merge them";
   JOBSEL = new Set([...JOBSEL].filter(k => P.byJob.has(k)));
+  sortBtn();
   if (people){ $("#d-job-tools").hidden = true; $("#d-job-dups").innerHTML = ""; }
   else { renderJobTools(); renderJobDups(P); }
   if (!P.jobs.length){ host.innerHTML = `<div class="dash-empty">No jobs yet. Paste your sheet or save entries on the Middleton Method tab, or add one here.</div>`; $("#d-job-count").textContent = ""; return; }
   const hay = j => norm([j.company, j.position, j.notes, ...jobContacts(j, P).flatMap(m => [m.name, m.title, m.email, m.phone]), ...j.cands, ...j.sourced.map(s => s.name), STATUS[j.status]].join(" "));
-  const order = { pursuing:0, pulled:1, won:2, filled:3, bigwheel:4 };
-  if (JOBVIEW === "mgrs") return renderMgrView(P, q, host);
+    if (JOBVIEW === "mgrs") return renderMgrView(P, q, host);
   if (JOBVIEW === "cands") return renderCandView(P, q, host);
   const shown = JOBVIEW === "all" ? P.jobs : P.jobs.filter(j => j.status === JOBVIEW);
-  const rows = shown.filter(j => !q || q.split(/\s+/).every(w => hay(j).includes(w))).sort((a, b) => order[a.status] - order[b.status] || (a.last || "").localeCompare(b.last || ""));
+  // Last touchpoint, newest at the top unless flipped to oldest first. Jobs with no date always sit at the bottom
+  const rows = shown.filter(j => !q || q.split(/\s+/).every(w => hay(j).includes(w))).sort((a, b) => !a.last !== !b.last ? (a.last ? -1 : 1) : JOBSORT === "oldest" ? byLastTouch(a, b) : byLastTouch(b, a));
   $("#d-job-count").textContent = (q ? `${rows.length} of ${shown.length}` : `${shown.length} job${shown.length === 1 ? "" : "s"}`) + (P.dupes ? ` \u00b7 ${P.dupes} duplicate${P.dupes === 1 ? "" : "s"} combined` : "");
   if (!rows.length){ host.innerHTML = `<div class="dash-empty">${q ? "No jobs match that search." : "No jobs in this list right now."}</div>`; return; }
   host.innerHTML = `<div class="table-scroll"><table class="job-table"><thead><tr><th class="sel-cell"><input type="checkbox" id="d-job-all" aria-label="Select every job shown"></th><th>Company</th><th>Position</th><th>Contacts</th><th>Candidates</th>${TP_HEADS}<th>Status</th><th><span class="sr">Edit</span></th></tr></thead><tbody>${rows.map(j => `<tr data-job="${esc(j.key)}">
@@ -5947,6 +6007,19 @@ function renderJobs(P){
     <td><button type="button" class="btn ghost" data-job-edit="${esc(j.key)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 $("#d-job-q").addEventListener("input", () => renderJobs(pipeline()));
+/* Sort Every Job by the last touchpoint: newest first (the default) or oldest first. Same-day ties go by when the call was marked */
+const jobCalledAt = j => Math.max(0, ...[...j.mgrs].map(k => TOUCH[k]?.calledTs || 0));
+const byLastTouch = (a, b) => (a.last || "") < (b.last || "") ? -1 : (a.last || "") > (b.last || "") ? 1 : jobCalledAt(a) - jobCalledAt(b);
+function sortBtn(){
+  const b = $("#d-job-sort"), old = JOBSORT === "oldest";
+  b.innerHTML = `Last touchpoint: <b>${old ? "Oldest first \u2191" : "Newest first \u2193"}</b>`;
+  b.setAttribute("aria-label", `Sorted by last touchpoint, ${old ? "oldest" : "newest"} first. Click to flip`);
+  b.hidden = JOBVIEW === "mgrs" || JOBVIEW === "cands";
+}
+$("#d-job-sort").addEventListener("click", () => {
+  JOBSORT = JOBSORT === "oldest" ? "recent" : "oldest"; store.set("md.jobsort", JOBSORT);
+  renderJobs(pipeline());
+});
 
 /* Merge: several records become one. The ones merged away keep pointing at it, so a later paste of an old name lands in the right place */
 let JOBSEL = new Set(), MERGE_UNDO = null, JM = null;
@@ -6002,7 +6075,7 @@ function mergeInto(keys, keepKey){
     gone:union(was.map(e => e.gone)), goneC:union(was.map(e => e.goneC)), goneD:union(was.map(e => e.goneD))
   };
   // The furthest along wins when the job you're keeping is still just "Trying to pull"
-  const st = keep.status !== "pursuing" ? keep.status : ["won", "pulled", "bigwheel", "filled"].find(s => others.some(j => j.status === s)) || "pursuing";
+  const st = keep.status !== "pursuing" ? keep.status : ["won", "pulled", "coworker", "bigwheel", "filled"].find(s => others.some(j => j.status === s)) || "pursuing";
   const bw = others.map(j => BIGWHEEL[j.key]).find(Boolean);
   others.forEach(j => {
     JOBEDIT[j.key] = { deleted:true, into:keep.key, company:j.company, position:j.position, ...(j.opening > 1 ? { opening:j.opening } : {}) };
@@ -6447,6 +6520,20 @@ function checkAlerts(){
 }
 setInterval(checkAlerts, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAlerts(); });
+/* The day can turn over while the app is open (left up overnight, or the laptop asleep). When it does, everything dated
+   moves with it: days since each touchpoint, the To Do List, Big Wheel check-ins, the KPI and 4pm alerts, the dates on screen */
+let CLOCK_DAY = isoToday();
+function dayCheck(){
+  const d = isoToday(); if (d === CLOCK_DAY) return;
+  const was = CLOCK_DAY; CLOCK_DAY = d;
+  setHudDate();
+  if (sDate.value === was) sDate.value = d;   // Ad Stalk's date box follows unless it was changed by hand
+  afterJobChange();
+  checkAlerts();
+}
+setInterval(dayCheck, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) dayCheck(); });
+window.addEventListener("focus", dayCheck);
 
 /* Terms Amendments: the table on the left stays the same, the answers go on the right */
 const TERMS_ROWS = [
@@ -6503,7 +6590,7 @@ function soJobGroups(P, sel, label){
   const group = (l, list) => list.length ? `<optgroup label="${l}">${list.map(opt).join("")}</optgroup>` : "";
   // A job that's since been deleted still shows, so the candidate doesn't silently lose their match
   const gone = sel && sel !== "*" && !P.byJob.has(sel) ? `<option value="${esc(sel)}" selected>${esc(label || "A deleted job")}</option>` : "";
-  return gone + group("Pulled", by("pulled")) + group("Still trying to pull", by("pursuing")) + group("Closed Won", by("won")) + group("Filled / unavailable", by("filled")) + group("No job ATM / Big Wheel", by("bigwheel"));
+  return gone + group("Pulled", by("pulled")) + group("Still trying to pull", by("pursuing")) + group("Pulled by Coworker", by("coworker")) + group("Closed Won", by("won")) + group("Filled / unavailable", by("filled")) + group("No job ATM / Big Wheel", by("bigwheel"));
 }
 function soRecHTML(r, P){
   const id = f => `so-${esc(r.id)}-${f}`;
@@ -7667,9 +7754,87 @@ const KB = [
   { k:/news|funding|form ?d|raised|investor|funded/, a:"Medtech news and new money are at the bottom of the Dashboard, with a prompt that checks FormDs.com and SEC Form D filings for who's likely to hire.", act:{ label:"Show me", view:"dashboard", scroll:"#d-fund" } },
   { k:/bullhorn|terms/, a:"Bullhorn Checked and Terms are the two boxes next to Entry # on the Middleton Method form. Bullhorn has to be ticked before an entry saves.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/middleton|save.*entry|log (a|the) (job|entry)|copy for excel/, a:"Middleton Method: log the company, position and hiring managers, save it, then copy it from Saved entries straight into your sheet.", act:{ label:"Open Middleton Method", view:"middleton" } },
-  { k:/status|filled|unavailable|mark.*pulled/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, or Filled / unavailable.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
+  { k:/status|filled|unavailable|mark.*pulled|coworker/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, Pulled by Coworker, Closed Won, Filled / unavailable, or No job ATM / Big Wheel.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
   { k:/dashboard|overview/, a:"The Dashboard: your counts, your To Do List, your calendar, your Manager Check In, your Terms Amendments, pipeline age, manager responses, daily KPIs and the medtech news.", act:{ label:"Open the Dashboard", view:"dashboard" } }
 ];
+/* Records: "pull up Acme", "open the Kestrel quality job", "show me Jane Doe", "what's the status of Silverline", or just a name.
+   She finds the job record by its company, position, hiring manager or candidate and opens it. Several equally good matches come
+   back as buttons. A candidate on Candidate Sourcing who isn't matched to a job opens there instead */
+const REC_CO_SKIP = new Set(["the", "and", "of", "inc", "llc", "corp", "co", "company", "group", "medical", "med", "devices", "device", "health", "healthcare", "therapeutics", "surgical", "sciences", "science", "technologies", "technology", "tech", "systems", "international", "labs", "lab", "bio", "pharma", "pharmaceuticals", "diagnostics", "solutions", "partners", "holdings", "global", "usa", "us", "america", "americas", "life", "care", "vascular", "orthopedics", "cardio", "cardiovascular", "innovations", "products", "industries"]);
+const REC_WANT = /\b(record|file|profile|details|info|status|stand|standing|going on|where are we|last (touch|spoke|talked|call|reached)|touchpoints?|look ?up|pull up|bring up)\b/;
+function recordHits(q, P){
+  const words = " " + looseWords(q) + " ", has = phrase => phrase && phrase.length >= 3 && words.includes(" " + phrase + " ");
+  const qPos = new Set(posWords(q));
+  const nameScore = n => {
+    const w = looseWords(n); if (!w || !/\s/.test(w) && w.length < 4) return 0;
+    if (has(w)) return 3;
+    const last = w.split(" ").pop();
+    return w.includes(" ") && last.length >= 4 && has(last) ? 2 : 0;
+  };
+  const out = [];
+  for (const j of P.jobs){
+    let score = 0; const why = [];
+    const co = looseWords(j.company).replace(/^the /, "");
+    if (co){
+      const bare = co.split(" ").filter(w => !REC_CO_SKIP.has(w));
+      if (has(co) || bare.length && has(bare.join(" "))){ score += 3; why.push("company"); }
+      else { const key = bare.find(w => w.length >= 4 && has(w)); if (key){ score += 2; why.push("company"); } }
+    }
+    const pw = posWords(j.position);
+    if (pw.length){
+      const n = pw.filter(w => qPos.has(w)).length;
+      if (n === pw.length) score += pw.length >= 2 ? 3 : 1;
+      else if (pw.length >= 3 && n / pw.length >= 2 / 3) score += 1.5;
+    }
+    let best = 0, who = "";
+    for (const m of jobContacts(j, P)){ const s = nameScore(m.name); if (s > best){ best = s; who = `${m.name} is a hiring manager on it`; } }
+    for (const c of [...j.cands, ...j.sourced.map(s => s.name)].filter(Boolean)){ const s = nameScore(c); if (s > best){ best = s; who = `${c} is a candidate on it`; } }
+    if (best){ score += best; why.push(who); }
+    if (score >= 2) out.push({ j, score, who });
+  }
+  return out.sort((a, b) => b.score - a.score || byLastTouch(b.j, a.j));
+}
+function recordLine(j, P){
+  const who = jobContacts(j, P).map(mgrLabel).slice(0, 3).join(", ");
+  const cands = new Set([...j.cands, ...j.sourced.map(s => s.name)].filter(Boolean).map(norm)).size;
+  const bits = [`Status: ${STATUS[j.status]}.`,
+    j.last ? `${j.touches} touchpoint${j.touches === 1 ? "" : "s"}, the last ${ago(daysSince(j.last))}.` : "No dated touchpoints yet.",
+    who && `Contacts: ${who}.`, cands ? `${cands} candidate${cands === 1 ? "" : "s"}.` : "",
+    j.status === "bigwheel" ? `Big Wheel check-in ${bwNext(j) <= isoToday() ? "is due now" : "is due " + longDate(bwNext(j))}.` : ""];
+  return bits.filter(Boolean).join(" ");
+}
+function openRecord(key){
+  // A record already open with changes in it (asked by voice, say) stays put rather than losing the changes
+  if (jr.open && JR && JR.key !== key && JSON.stringify(JR) !== JR_START){ toast("Save or close the record that's open first, then ask me again."); return; }
+  tuck(); setTimeout(() => openJob(key), 250);
+}
+function recordAnswer(q, P, raw){
+  const wants = CMD_RE.test(q) || REC_WANT.test(q) || q.split(/\s+/).length <= 4;
+  // A candidate on Candidate Sourcing who isn't matched to a job yet
+  const loose = SO.rows.filter(r => !r.job && r.name && looseWords(r.name).length >= 4 && (" " + looseWords(q) + " ").includes(" " + looseWords(r.name) + " "));
+  const hits = recordHits(q, P);
+  if (!hits.length || hits[0].score < 3 && !wants){
+    if (loose.length && wants) return { text:`${loose[0].name} is on Candidate Sourcing, not matched to a job yet. Opening it.`, after:() => { tuck(); SO.job = "*"; saveSo(); showView("source"); setTimeout(() => spotlight(document.querySelector(`.so-rec[data-id="${loose[0].id}"]`)), 200); } };
+    return null;
+  }
+  const top = hits.filter(h => h.score === hits[0].score);
+  if (top.length === 1 || !wants && top.length <= 1){
+    const { j, who } = top[0], open = CMD_RE.test(q) || /\b(record|file|profile|pull|bring|open)\b/.test(q) || q.split(/\s+/).length <= 4;
+    return { text:`${open ? "Here's" : "That's"} ${jobLabel(j)}${who ? ` (${who})` : ""}. ${recordLine(j, P)}`, acts:[{ label:"Open record", fn:() => openRecord(j.key) }], after:open ? () => openRecord(j.key) : null };
+  }
+  const list = top.slice(0, 6);
+  return { text:`I've got ${top.length} records that fit. Which one?`, list:list.map(h => `${jobLabel(h.j)}: ${STATUS[h.j.status]}, last touchpoint ${ago(daysSince(h.j.last))}${h.who ? ` (${h.who})` : ""}`),
+    say:`I've got ${top.length} records that fit. Which one?`, acts:list.slice(0, 4).map(h => ({ label:jobLabel(h.j).slice(0, 48), fn:() => openRecord(h.j.key) })) };
+}
+/* Big Wheel: who's parked with no job right now, and when each check-in comes due, counted from today */
+function bigWheelAnswer(P){
+  const list = P.jobs.filter(j => j.status === "bigwheel").map(j => ({ j, next:bwNext(j) })).sort((a, b) => a.next.localeCompare(b.next));
+  if (!list.length) return { text:"Nothing's on the Big Wheel right now. Mark a job No job ATM / Big Wheel and I'll bring it back every four weeks." };
+  const due = list.filter(x => x.next <= isoToday()).length;
+  return { text:`Today is ${nowWords().day}. ${list.length} on the Big Wheel${due ? `, ${due} due for a check-in now` : ", none due yet"}:`,
+    list:list.map(x => `${jobLabel(x.j)}: ${x.next <= isoToday() ? "due now" : `due ${longDate(x.next)}, in ${Math.round((fromISO(x.next) - fromISO(isoToday())) / DAY)} days`}, last reached ${ago(daysSince(x.j.last))}`),
+    acts:[{ label:"Show Big Wheel jobs", fn:() => { tuck(); showView("dashboard"); setTimeout(() => showJobView("bigwheel"), 150); } }] };
+}
 function answer(raw){
   const q = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[.!?]+$/, "").trim(), P = pipeline(), fn = firstName();
   if (q === "exit" && (TE.want || AS.want)) return protocolExit();
@@ -7687,6 +7852,10 @@ function answer(raw){
     return summarizeSource(pickSource(q));
   }
   if (wordCount(raw) >= 60) return summarize(raw, { from:"paste" });
+  // Any job record, by company, position, hiring manager or candidate. Naming a specific record beats a page name
+  const rec = recordAnswer(q, P, raw);
+  if (rec){ if (rec.after) setTimeout(rec.after, 400); return rec; }
+  if (/big ?wheel|no job atm/.test(q)) return bigWheelAnswer(P);
   const cmd = command(q);
   if (cmd){
     setTimeout(() => doAct(cmd), 300);
@@ -7695,7 +7864,8 @@ function answer(raw){
   if (/^(hi|hello|hey|yo|good (morning|afternoon|evening))\b/.test(q) && q.split(/\s+/).length <= 4) return { text:`Hello${fn ? ", " + fn : ""}. What are we working on?` };
   if (/thank/.test(q)) return { text:"Anytime." };
   if (/who are you|what are you|what can you do|help me$|^help$/.test(q)) return { text:"I'm PIPER. I keep your desk in order so you can stay on the phone: who to call today, how old each job is, who's replied, how your KPIs are trending, sharper Booleans and keyword reads, gap questions for screens, the medtech news, and the short version of any job description, resume or call transcript, out loud. I don't contact anyone for you, and I only know what you've pasted or saved here." };
-  if (/what(s| is) (the )?(date|day)|todays date/.test(q)) return { text:`It's ${new Date().toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric", year:"numeric" })}.` };
+  if (/what(s| is) (the )?time|what time|time is it|current time|time (right )?now/.test(q)){ const n = nowWords(); return { text:`It's ${n.time} on ${n.day}.` }; }
+  if (/what(s| is) (the )?(date|day)|todays date|what day/.test(q)) return { text:`It's ${nowWords().day}.` };
   // Data first: the questions only the app can answer
   if (/how.*(kpi|numbers|doing|trend)|kpi|improve|calls|phone time|emails|managers added|before 9|weak/.test(q)){
     const r = kpiRead();
@@ -7722,14 +7892,14 @@ function answer(raw){
   if (/how many|count|pipeline|pulled|tried to pull|jobs/.test(q) && !/where|how do/.test(q)){
     if (!P.jobs.length) return { text:"No jobs yet. Paste your sheet on the Middleton Method tab.", acts:[{ label:"Paste my sheet", view:"middleton", open:"mi" }] };
     const by = s => P.jobs.filter(j => j.status === s).length;
-    return { text:`You've tried to pull ${P.jobs.length} job${P.jobs.length === 1 ? "" : "s"}: ${by("pursuing")} still in play, ${by("pulled")} pulled, ${by("won") ? `${by("won")} closed won, ` : ""}${by("filled")} filled or gone${by("bigwheel") ? `, ${by("bigwheel")} Big Wheel with no job right now` : ""}. ${P.mgrs.length} hiring managers and ${P.cands.length} candidates across them.` };
+    return { text:`You've tried to pull ${P.jobs.length} job${P.jobs.length === 1 ? "" : "s"}: ${by("pursuing")} still in play, ${by("pulled")} pulled, ${by("coworker") ? `${by("coworker")} pulled by a coworker, ` : ""}${by("won") ? `${by("won")} closed won, ` : ""}${by("filled")} filled or gone${by("bigwheel") ? `, ${by("bigwheel")} Big Wheel with no job right now` : ""}. ${P.mgrs.length} hiring managers and ${P.cands.length} candidates across them.` };
   }
   const hit = KB.find(x => x.k.test(q));
   if (hit) return { text:hit.a, acts:[hit.act] };
   return { text:"That one's outside what I can see in here. I can hand it to ChatGPT with my personality and your numbers attached.", acts:[{ label:"Copy & open ChatGPT \u2197", fn:() => {
     const P2 = pipeline();
     const ctx = `My desk right now: ${P2.jobs.length} jobs (${P2.jobs.filter(j => j.status === "pulled").length} pulled), ${P2.mgrs.length} hiring managers, ${todayList(P2).filter(x => !x.done).length + tasksDue().length} things due today.${kpiRead().length ? " KPI read: " + kpiRead().join(" ") : ""}`;
-    copyText(`${PIPER_PERSONA}\n\n${ctx}\n\nMy question: ${raw}`).then(ok => { toast(ok ? "Copied. Paste it in the new tab." : "Copy was blocked by this browser."); window.open("https://chatgpt.com/", "_blank", "noopener"); });
+    copyText(`${persona()}\n\n${ctx}\n\nMy question: ${raw}`).then(ok => { toast(ok ? "Copied. Paste it in the new tab." : "Copy was blocked by this browser."); window.open("https://chatgpt.com/", "_blank", "noopener"); });
   } }] };
 }
 // A beat of thought, then her answer. make() may return a promise (reading the clipboard)
@@ -9691,7 +9861,17 @@ const DEMO_STEPS = [
       if (!tourTap('.job-dups [data-dup="merge"]')) return;
       await pause(2200); tourTap("#jm-go"); await pause(300); tourSpot("#d-job-tools");
     } },
-  { view:"dashboard", say:"No job right now? Mark it Big Wheel, and every four weeks I'll remind you to check in and keep the relationship going.", bits:["BIG WHEEL", "NO JOB ATM", "EVERY 20 WORKDAYS", "CHECK IN"],
+  { view:"dashboard", el:"#d-job-sort", say:"Sort by last touchpoint, newest or oldest first. And if a coworker pulled the job, mark it Pulled by Coworker. It turns red and drops off your follow-ups.", bits:["LAST TOUCHPOINT", "NEWEST FIRST", "OLDEST FIRST", "PULLED BY COWORKER"],
+    act: async () => {
+      await pause(1600); tourTap("#d-job-sort"); await pause(300); tourSpot("#d-job-sort"); await pause(1700); tourTap("#d-job-sort"); await pause(900);
+      const j = demoJob(/lakeshore/i); if (!j) return;
+      const sel = [...document.querySelectorAll("#d-jobs select[data-status]")].find(x => x.dataset.status === j.key); if (!sel) return;
+      tourSpot(sel.closest("tr")); await pause(1000);
+      sel.value = "coworker"; sel.dispatchEvent(new Event("change", { bubbles:true }));
+      await pause(300);
+      const row = [...document.querySelectorAll("#d-jobs tr[data-job]")].find(r => r.dataset.job === j.key); if (row) tourSpot(row);
+    } },
+  { view:"dashboard", say:"No job right now? Mark it Big Wheel. I always know today's date, so every four weeks I'll remind you to check in and keep the relationship going.", bits:["BIG WHEEL", "NO JOB ATM", "TODAY'S DATE", "EVERY 20 WORKDAYS", "CHECK IN"],
     act: async () => {
       const P = pipeline(), j = bwDue(P)[0] || P.jobs.find(x => x.status === "bigwheel"); if (!j) return;
       const row = [...document.querySelectorAll("#d-jobs tr[data-job]")].find(r => r.dataset.job === j.key);
@@ -9747,12 +9927,16 @@ const DEMO_STEPS = [
       const b = $("#m-bullhorn"); if (!b.checked){ b.checked = true; b.dispatchEvent(new Event("change", { bubbles:true })); }
       await pause(800); $("#m-form").requestSubmit(); await pause(200); tourSpot("#m-log");
     } },
-  { view:"stalk", el:"#s-jd", say:"Ad Stalk finds the real client behind an agency's ad.", bits:["AGENCY AD", "END CLIENT", "WHO IS IT", "SEARCH"],
-    act: async () => { await typeInto("#s-agency", "Brightpath Talent"); pasteInto("#s-jd", DEMO_AD); } },
+  { view:"stalk", el:"#s-jd", say:"Ad Stalk finds the real client behind an agency's ad. Testing your own post? Tick internal test, and I'll check how easy your client is to spot.", bits:["AGENCY AD", "END CLIENT", "WHO IS IT", "INTERNAL TEST", "GIVEAWAYS"],
+    act: async () => {
+      if (S.test) tourTap("#s-test");
+      await typeInto("#s-agency", "Brightpath Talent"); pasteInto("#s-jd", DEMO_AD);
+      await pause(1800); tourSpot("#s-test"); await pause(900); tourTap("#s-test");
+    } },
   { view:"spec", el:"#spec-transcript", say:"Job Spec: paste the hiring manager call and ChatGPT fills in what you missed.", bits:["TRANSCRIPT", "SPEED SPEC", "CHATGPT", "MONEY", "AUTHORITY", "NEED"],
     act: async () => { if (NOTES.spec._open !== "speed") $('#spec-form [data-panel="speed"]')?.click(); await pause(500); pasteInto("#spec-transcript", DEMO_CALL); tourSpot("#spec-transcript"); } },
-  { view:"boolean", el:"#rig-jd", say:"RIG: role, industry, location and the job description, then one click to ChatGPT for a Boolean.",
-    bits:["BOOLEAN", "QA MANAGER", "BIOTECH", "BOSTON, MA", "GMP", "CAPA", "VEEVA VAULT", "OR", "NOT"],
+  { view:"boolean", el:"#rig-jd", say:"RIG: role, industry, location and the job description, then one click to ChatGPT for a Boolean built around the niche within the niche.",
+    bits:["BOOLEAN", "NICHE WITHIN THE NICHE", "QA MANAGER", "BIOTECH", "BOSTON, MA", "GMP", "CAPA", "VEEVA VAULT", "OR", "NOT"],
     act: async () => {
       await typeInto("#rig-role", "Senior Manager, Quality Assurance"); await typeInto("#rig-industry", "Biotech"); await typeInto("#rig-geo", "Boston, MA"); pasteInto("#rig-jd", DEMO_JD);
       await pause(1200); tourSpot("#g-answer"); pasteInto("#g-answer", DEMO_BOOL); await pause(500); $("#g-use").click();
@@ -9772,10 +9956,10 @@ const DEMO_STEPS = [
     act: async () => { await pause(300); pasteInto("#x-resume", DEMO_RESUME); await pause(2200); tourSpot("#x-keywords"); await pause(2600); tourSpot("#x-bullets"); } },
   { view:"notes", el:"#notes-name", say:"Candidate Notes: your intake for the call and your screening questions, numbered to read off, ready for the CRM.", bits:["INTAKE", "SCREENING", "CRM", "JORDAN ELLIS"],
     act: async () => { await typeInto("#notes-name", "Jordan Ellis"); await pause(1000); setScrOpen(true); pasteInto("#scr-q", DEMO_QUESTIONS); tourSpot("#scr"); } },
-  { dock:true, say:"And just ask me, by voice or chat: who to call, the short version of a resume, or take me to any page.", bits:["VOICE", "CHAT", "ASK"],
+  { dock:true, say:"And just ask me, by voice or chat: who to call, the short version of a resume, any record you have, or take me to any page.", bits:["VOICE", "CHAT", "ASK", "PULL UP A RECORD"],
     act: async () => {
       ppLog.innerHTML = ""; openPanel(true, true);
-      for (const q of ["Who should I call first?", "Summarize the resume"]){
+      for (const q of ["Who should I call first?", "Summarize the resume", "Pull up Kestrel"]){
         await pause(1500); addMsg("me", esc(q)); await pause(350); herSay(answer(q), false); await pause(1600);
       }
       await pause(1400);
