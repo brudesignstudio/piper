@@ -214,7 +214,12 @@ a.btn.primary{color:var(--accent-ink)}
 .parts .field label{font-weight:500;color:var(--muted)}
 .parts.lettered .field label{font-weight:600;color:var(--ink)}
 @media (max-width:620px){.parts{grid-template-columns:minmax(0,1fr)}}
+.parts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:620px){.parts.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .notes-form .detail{margin-top:8px}
+.notes-sub{grid-column:1/-1;margin:4px 0 -6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.post-obj{margin:0 0 16px}
+.post-obj ul{margin:10px 0 4px;padding-left:20px;font-size:14px;color:var(--muted);display:grid;gap:4px}
 .notes-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .spec-gpt{margin-top:12px;display:grid;gap:8px}
 select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;min-width:0;cursor:pointer}
@@ -1028,6 +1033,7 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
 .fly:nth-child(6){--fx:72vw;--fy:62vh;--ax:6px;--ay:10px;--dx:5.7s;--dy:6.3s;--ox:-1.7s;--oy:-2.9s}
 .fly:nth-child(7){--fx:-6vw;--fy:85vh;--ax:8px;--ay:11px;--dx:6.9s;--dy:4.9s;--ox:-4.6s;--oy:-3.7s}
 .fly:nth-child(8){--fx:8vw;--fy:85vh;--ax:7px;--ay:10px;--dx:7.1s;--dy:5.5s;--ox:-2.7s;--oy:-1.9s}
+.fly:nth-child(9){--fx:22vw;--fy:85vh;--ax:6px;--ay:11px;--dx:6.4s;--dy:5.2s;--ox:-3.3s;--oy:-2.4s}
 @keyframes home-float-x{from{translate:calc(var(--ax) * var(--k) * -1) 0}to{translate:calc(var(--ax) * var(--k)) 0}}
 @keyframes home-float-y{from{transform:translateY(calc(var(--ay) * var(--k) * -1))}to{transform:translateY(calc(var(--ay) * var(--k)))}}
 /* Condensed windows: she shrinks so her words, the boxes and the controls all fit on one screen */
@@ -1045,8 +1051,9 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
   .fly:nth-child(4){--rx:var(--near);--ry:calc(var(--m) * -.36)}
   .fly:nth-child(5){--rx:var(--far);--ry:calc(var(--m) * .03)}
   .fly:nth-child(6){--rx:var(--near);--ry:calc(var(--m) * .46)}
-  .fly:nth-child(7){left:calc(50% - var(--tw) / 2 - 8px);top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
-  .fly:nth-child(8){left:calc(50% + var(--tw) / 2 + 8px);top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
+  .fly:nth-child(7){left:50%;top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
+  .fly:nth-child(8){left:calc(50% + var(--tw) + 14px);top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
+  .fly:nth-child(9){left:calc(50% - var(--tw) - 14px);top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
 }
 /* Picking a page: the others get pulled in behind her mind, the chosen one comes out in front of her */
 .home-stage .mind-wrap{z-index:2}
@@ -1247,6 +1254,7 @@ html.third-eye ::selection{background:#1238E8;color:#fff}
 .third-eye .fly:nth-child(6){--c1:#9A52FF;--c2:#4C11C4;--t:#fff}
 .third-eye .fly:nth-child(7){--c1:#34E4B4;--c2:#0B9A92;--t:#0A0E33}
 .third-eye .fly:nth-child(8){--c1:#FF9D5C;--c2:#E8590C;--t:#0A0E33}
+.third-eye .fly:nth-child(9){--c1:#5C7CFF;--c2:#2A3FD1;--t:#fff}
 .third-eye .orbit button:hover,.third-eye .orbit button:focus-visible{filter:brightness(1.12);outline:3px solid var(--ink);outline-offset:2px}
 .third-eye .orbit .fly.chosen button{box-shadow:0 0 0 4px #fff,0 0 50px rgba(18,56,232,.6)}
 @keyframes te-blob{from{border-radius:44% 56% 52% 48%/58% 46% 54% 42%}50%{border-radius:58% 42% 46% 54%/44% 58% 42% 56%}to{border-radius:48% 52% 60% 40%/52% 40% 60% 48%}}
@@ -1510,6 +1518,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
 .astro .fly:nth-child(6){--c1:#4F8D74;--c2:#265A49}
 .astro .fly:nth-child(7){--t:#2A1208}
 .astro .fly:nth-child(8){--c1:#C7734B;--c2:#8A4326;order:-1}
+.astro .fly:nth-child(9){--c1:#B5893F;--c2:#7A5A22;order:-1}
 /* The last one isn't a cushion: it's the low white table in the middle of the pit, standing on the floor with magazines and a dish on it */
 .astro .home-go .fly:nth-child(7) button,.astro .home-go .fly:nth-child(7) button:hover,.astro .home-go .fly:nth-child(7) button:focus-visible{border-radius:0;padding:0 24% calc(var(--tbh) * .3);background:var(--as-table) center/100% 100% no-repeat;box-shadow:none;transform:none}
 .astro .home-go .fly:nth-child(7) button:hover{filter:brightness(1.05)}
@@ -1528,6 +1537,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
   /* Round the banquette: the ones nearest the fire are farthest away, so a little smaller */
   /* The eighth cushion sits on the banquette too, closest to the fire on the left. Astro works the right side */
   .astro .fly:nth-child(8){--rx:-13vw;--ry:36vh;scale:.8;left:calc(50% + var(--rx));top:calc(var(--m) * .5 + var(--ry));bottom:auto;margin:calc(var(--th) / -2) 0 0 calc(var(--tw) / -2)}
+  .astro .fly:nth-child(9){--rx:13vw;--ry:36vh;scale:.8;left:calc(50% + var(--rx));top:calc(var(--m) * .5 + var(--ry));bottom:auto;margin:calc(var(--th) / -2) 0 0 calc(var(--tw) / -2)}
   .astro .fly:nth-child(1){--rx:-23.5vw;--ry:36vh;scale:.88}
   .astro .fly:nth-child(2){--rx:-33.5vw;--ry:39.5vh}
   .astro .fly:nth-child(3){--rx:-43.5vw;--ry:47vh;scale:1.08}
@@ -1775,6 +1785,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
       <button class="tab" role="tab" id="tab-notes" aria-controls="view-notes" aria-selected="false" data-view="notes">Candidate Notes</button>
       <button class="tab" role="tab" id="tab-source" aria-controls="view-source" aria-selected="false" data-view="source">Candidate Sourcing</button>
       <button class="tab" role="tab" id="tab-stalk" aria-controls="view-stalk" aria-selected="false" data-view="stalk">Ad Stalk</button>
+      <button class="tab" role="tab" id="tab-post" aria-controls="view-post" aria-selected="false" data-view="post">Post Interview</button>
     </nav>
   </div>
 </header>
@@ -1794,6 +1805,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
         <span class="fly"><button type="button" data-go="source">Candidate Sourcing</button></span>
         <span class="fly"><button type="button" data-go="dashboard">Dashboard</button></span>
         <span class="fly"><button type="button" data-go="middleton">Middleton Method</button></span>
+        <span class="fly"><button type="button" data-go="post">Post Interview</button></span>
       </nav>
     </div>
     <div class="home-bar" id="hero-bar"><button type="button" class="btn ghost dash-down" id="dash-down">Back down &darr;</button></div>
@@ -1813,6 +1825,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
         <span class="fly"><button type="button" data-go="source">Candidate Sourcing</button></span>
         <span class="fly"><button type="button" data-go="dashboard">Dashboard</button></span>
         <span class="fly"><button type="button" data-go="middleton">Middleton Method</button></span>
+        <span class="fly"><button type="button" data-go="post">Post Interview</button></span>
       </nav>
     </div>
     <div class="home-bar">
@@ -2356,6 +2369,41 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
     </div>
   </section>
 
+  <!-- ============ POST INTERVIEW ============ -->
+  <section id="view-post" role="tabpanel" aria-labelledby="tab-post" hidden>
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h1>Post Interview</h1>
+          <p>Debrief the candidate or the client after each interview, then copy the answers into the CRM notes.</p>
+        </div>
+      </div>
+      <div class="bench single">
+        <div class="panel">
+          <details class="rules post-obj">
+            <summary>Objectives</summary>
+            <ul>
+              <li>Prepping is good, but the ability to adapt and follow a situation is more important.</li>
+              <li>Things change: keep closing every time you speak with people, even if you've asked it 10 times.</li>
+              <li>Always aim to gauge interest and assess risk.</li>
+              <li>While we mainly focus on closing candidates, probing on your client's situation is vital as well.</li>
+              <li>You MUST get candidates on the phone for each step. HOW they talk about the feedback is just as important as the feedback itself. Can't hear tone over email!</li>
+              <li>Counters: ask early, ask often.</li>
+              <li>Be conversational, not scripted.</li>
+              <li>Always have the end goal in mind, but how you navigate situations will be different each time.</li>
+            </ul>
+          </details>
+          <div class="notes-form" id="post-form"></div>
+          <div class="notes-foot row">
+            <button type="button" class="btn primary big" data-copy-notes="post">Copy notes</button>
+            <span class="grow"></span>
+            <button type="button" class="btn ghost" data-clear-notes="post">Clear notes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CANDIDATE SOURCING ============ -->
   <section id="view-source" role="tabpanel" aria-labelledby="tab-source" hidden>
     <div class="wrap">
@@ -2411,6 +2459,10 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
                 <input type="text" id="s-agency" placeholder="Agency name" autocomplete="off">
               </div>
               <div class="field">
+                <label for="s-role">Position</label>
+                <input type="text" id="s-role" placeholder="Job title they're hiring for" autocomplete="off">
+              </div>
+              <div class="field">
                 <label for="s-date">Today's date</label>
                 <input type="date" id="s-date">
               </div>
@@ -2439,7 +2491,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
               <div class="field">
                 <label class="sr" for="s-prompt">Research prompt</label>
                 <textarea id="s-prompt"></textarea>
-                <div class="row"><span class="hint grow">[RECRUITMENT AGENCY] and [TODAY'S DATE] are filled in from the boxes above. Edits here are remembered in this browser.</span><button type="button" class="btn ghost" id="s-prompt-reset">Reset to default</button></div>
+                <div class="row"><span class="hint grow">[RECRUITMENT AGENCY] and [TODAY'S DATE] are filled in from the boxes above, and the position goes in with the job description. Edits here are remembered in this browser.</span><button type="button" class="btn ghost" id="s-prompt-reset">Reset to default</button></div>
               </div>
             </details>
           </div>
@@ -2670,7 +2722,7 @@ function toast(msg){
 }
 
 /* ---------------- Tabs ---------------- */
-const VIEWS = ["home", "dashboard", "middleton", "boolean", "match", "notes", "spec", "source", "stalk"];
+const VIEWS = ["home", "dashboard", "middleton", "boolean", "match", "notes", "spec", "source", "stalk", "post"];
 // Mic and voice: in the header on every page, in the bar under her at home or when scrolled up to her
 function placeCtl(){
   const ctl = $(".hud-ctl"), host = CUR_VIEW === "home" ? $("#view-home .home-bar") : document.body.classList.contains("hero-up") ? $("#hero-bar") : $(".top .wrap");
@@ -4049,7 +4101,6 @@ const NOTE_PAGES = {
 
     { type:"section", q:"KYC (Know Your Candidate)" },
     { id:"hobbies", q:"Hobbies", type:"short" },
-    { id:"family", q:"Family", type:"short" },
 
     { type:"section", q:"Notes" },
     { id:"notes", q:"Notes", type:"long", bare:true }
@@ -4140,22 +4191,183 @@ const NOTE_PAGES = {
     { id:"transcript", q:"Call transcript", type:"long", bare:true, copy:false, ph:"Paste the hiring manager call transcript here" }
   ]}
 };
+NOTE_PAGES.post = { key:"md.post", host:"#post-form", fields:[
+  // Two hideable panels, only one open at a time; Copy notes takes the panel in use and only the boxes with answers
+    { type:"panel", id:"cand", q:"Candidate Post Interview" },
+    { id:"cDate", q:"Interview date", type:"short", input:"date" },
+    { id:"cCompany", q:"Company name", type:"short" },
+    { id:"cPosition", q:"Open position", type:"short" },
+
+    { type:"section", q:"Initial Interview Request" },
+    { id:"cirThink", q:"What do they think about the company now that they've had time to do more research/reflect?", type:"medium" },
+    { id:"cirMotive", q:"How does this role match with their motivation (salary, product/project, career growth, etc.)?", type:"medium" },
+    { id:"cirLike", q:"What do they like about the role/company?", type:"medium" },
+    { id:"cirConcern", q:"What concerns do they have about the role/company?", type:"medium" },
+    { id:"cirAsk", q:"What questions do they have for you/the hiring manager?", type:"medium", wide:true },
+    { id:"cirOther", q:"What other interviews do they have?", type:"group", group:{ id:"cirIv", label:"Interview", add:"+ Add another interview", fields:[
+      { id:"where", q:"What company?", type:"short" },
+      { id:"stage", q:"What stage?", type:"short" },
+      { id:"feel", q:"How do they feel about this company compared to it?", type:"short" }
+    ]}},
+    { type:"sub", q:"Discuss counteroffers" },
+    { id:"cirCounter", q:"Would their current company counter them if they leave?", type:"medium" },
+    { id:"cirReact", q:"How would they react? What can they offer to make your candidate stay?", type:"medium" },
+    { type:"sub", q:"Reconfirm" },
+    { id:"cirSalary", q:"Desired salary", type:"short" },
+    { id:"cirCommute", q:"Acceptable commute / work schedule (on-site/remote/hybrid)", type:"short" },
+
+    { type:"section", q:"Initial Interview Debrief" },
+    { id:"cidGo", q:"How did the interview go?", type:"medium" },
+    { id:"cidDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"cidTeam", q:"What were their thoughts on the team/individual they met?", type:"medium" },
+    { id:"cidRole", q:"What are their thoughts on the role/company now that they know a little more?", type:"medium" },
+    { id:"cidConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"cidAsk", q:"Any questions that they didn't get to answer that they'd like you to ask the client?", type:"medium" },
+    { id:"cidLeft", q:"How was it left?", type:"medium" },
+    { id:"cidCounter", q:"If they left their current company, would they get countered?", type:"medium" },
+    { id:"cidReact", q:"How would they react?", type:"medium", wide:true },
+    { type:"script", q:"Tip", text:"Bring up other interviews previously discussed." },
+    { id:"cidStage", q:"What stage are they at with each interview?", type:"medium" },
+    { id:"cidNext", q:"When is the next step?", type:"medium" },
+    { id:"cidOther", q:"What other interviews do they have?", type:"medium" },
+    { id:"cidCompare", q:"How does this interview compare to their other interview(s)?", type:"medium" },
+
+    { type:"section", q:"Middle Interview Debrief" },
+    { id:"cmdGo", q:"How did the interview go?", type:"medium" },
+    { id:"cmdDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"cmdTeam", q:"What were their thoughts on the team/individual they met?", type:"medium" },
+    { id:"cmdRole", q:"What are their thoughts on the role/company now that they know a little more?", type:"medium" },
+    { id:"cmdConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"cmdAsk", q:"Any questions that they didn't get to answer that they'd like you to ask the client?", type:"medium" },
+    { id:"cmdLeft", q:"How was it left?", type:"medium" },
+    { id:"cmdFamily", q:"Is their family/decision maker still ok with them changing jobs?", type:"medium" },
+    { type:"script", q:"Tip", text:"Bring up counteroffers again." },
+    { id:"cmdCounter", q:"If they leave their current company, would they get a counter?", type:"medium" },
+    { id:"cmdReact", q:"How would they react to a counter?", type:"medium" },
+    { id:"cmdStay", q:"What could their current company do to make them stay?", type:"medium", wide:true },
+    { type:"script", q:"Tip", text:"Discuss why it's a bad idea to accept counteroffers, and revisit the candidate's motivations to keep them engaged with the interview process. Then bring up other interviews previously discussed." },
+    { id:"cmdStage", q:"What stage are they at with each interview?", type:"medium" },
+    { id:"cmdNext", q:"When is the next step?", type:"medium" },
+    { id:"cmdOther", q:"What other interviews do they have?", type:"medium" },
+    { id:"cmdRank", q:"How do the other interviews compare to this interview (have them rank opportunities)?", type:"medium" },
+    { id:"cmdWhy", q:"Why that ranking?", type:"medium", wide:true },
+    { type:"sub", q:"If it's an on-site interview" },
+    { id:"cmdCommute", q:"How was the commute? Could they see themself doing it every day, during rush hour?", type:"medium", hint:"Check Google Maps for rush hour." },
+    { id:"cmdFacility", q:"What did they think of the facilities?", type:"medium" },
+    { id:"cmdOthers", q:"Others to discuss", type:"medium", wide:true },
+    { type:"sub", q:"Wrapping up" },
+    { id:"cmdRefs", q:"References", type:"medium" },
+    { id:"cmdStart", q:"Tentative start date", type:"medium" },
+
+    { type:"section", q:"Final Interview Debrief" },
+    { id:"cfdComp", q:"Confirm desired compensation", type:"parts", parts:["Base salary", "Bonus", "Sign-on bonus", "Equity"] },
+    { id:"cfdOther", q:"Other compensation", type:"parts", parts:["401k matching %", "Education contributions/reimbursements", "Gas allowance/gas card", "Vehicle allowance/company vehicle", "Per diem (traveling roles)", "Other"] },
+    { type:"sub", q:"Location" },
+    { id:"cfdCommute", q:"Commute (current vs new)", type:"medium" },
+    { id:"cfdSched", q:"Thoughts on work schedule (on-site/remote/hybrid)", type:"medium" },
+    { type:"sub", q:"Personal situation" },
+    { id:"cfdFamily", q:"How does the candidate's family/decision makers feel about them changing jobs?", type:"medium", wide:true },
+    { type:"sub", q:"Interest in the opportunity" },
+    { id:"cfdCompany", q:"Feeling about the company itself", type:"medium" },
+    { id:"cfdManager", q:"Feeling about the manager the candidate would report to", type:"medium" },
+    { id:"cfdTeam", q:"Feeling about teammates/coworkers they've met", type:"medium" },
+    { id:"cfdScope", q:"Feeling about scope of work (desire and ability)", type:"medium" },
+    { id:"cfdIndustry", q:"Thoughts on industry/project/product", type:"medium" },
+    { id:"cfdSee", q:"\u201cCan you see yourself working there?\u201d", type:"medium" },
+    { type:"sub", q:"Setting the scene" },
+    { id:"cfdStart", q:"Possible start date", type:"short" },
+    { id:"cfdNotice", q:"Notice period", type:"short" },
+    { id:"cfdBlock", q:"Anything that could prevent that start date (vacation, bonus/equity, finish project, etc.)?", type:"medium", wide:true },
+    { type:"sub", q:"Counteroffer" },
+    { id:"cfdLikely", q:"Likelihood to get a counteroffer", type:"medium" },
+    { id:"cfdReact", q:"Reaction if they get one", type:"medium" },
+    { id:"cfdStay", q:"What could their current company offer to make them stay?", type:"medium", wide:true },
+    { type:"script", q:"Tip", text:"Re-cover their motivation for leaving and why taking counters is a bad idea." },
+    { type:"sub", q:"Other interviews" },
+    { id:"cfdWhere", q:"What company are they with?", type:"medium" },
+    { id:"cfdStage", q:"What stage are they?", type:"medium" },
+    { id:"cfdRank", q:"How do they rank/compare opportunities?", type:"medium" },
+    { id:"cfdCancel", q:"What could the client offer to make them cancel other interviews?", type:"medium" },
+    { type:"sub", q:"Visa sponsorship" },
+    { id:"cfdVisa", q:"If the candidate requires sponsorship/transfer, have you facilitated conversations with your candidate and client so they both know exactly what they'll need to do for the visa to get sponsored/transferred?", type:"pick", options:["Yes", "No", "Not needed"], detail:{ when:"Yes", label:"Details" } },
+
+    { type:"section", q:"Notes" },
+    { id:"cNotes", q:"Notes", type:"long", bare:true },
+
+    { type:"panel", id:"client", q:"Client Post Interview" },
+    { id:"kDate", q:"Interview date", type:"short", input:"date" },
+    { id:"kCompany", q:"Company name", type:"short" },
+    { id:"kPosition", q:"Open position", type:"short" },
+
+    { type:"section", q:"Initial Interview Request" },
+    { id:"kirLike", q:"What do they like about the submitted candidate's background?", type:"medium" },
+    { id:"kirConcern", q:"What are their concerns with their background?", type:"medium" },
+    { id:"kirAssess", q:"What will they be assessing during this stage? (technical, cultural, screening, etc.)", type:"medium" },
+    { id:"kirLook", q:"What will they be looking for that will make them want to move them towards the next stage?", type:"medium" },
+    { id:"kirCount", q:"How many other people are in the process for this role?", type:"short" },
+    { id:"kirStage", q:"What stage?", type:"short" },
+    { id:"kirFrom", q:"From agencies or internal sources?", type:"short" },
+    { id:"kirCompare", q:"Initial thoughts, but how does your candidate compare to the others in the process?", type:"medium", wide:true },
+
+    { type:"section", q:"Initial Interview Debrief" },
+    { id:"kidGo", q:"How did the interview go?", type:"medium" },
+    { id:"kidDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"kidWell", q:"What went well?", type:"medium" },
+    { id:"kidConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"kidCount", q:"How many other people are in the pipeline?", type:"short" },
+    { id:"kidStage", q:"What stage?", type:"short" },
+    { id:"kidFrom", q:"Are the other options from agencies or internal?", type:"short" },
+    { id:"kidHow", q:"How do they compare?", type:"short" },
+    { id:"kidCompare", q:"How does this candidate compare to the other ones in the process/that they've spoken with?", type:"medium", wide:true },
+    { id:"kidLeft", q:"How was it left?", type:"medium" },
+    { id:"kidNext", q:"What's the next step?", type:"medium" },
+    { id:"kidFit", q:"Is the candidate a good cultural fit for their company?", type:"medium", wide:true },
+
+    { type:"section", q:"Middle Interview Debrief" },
+    { id:"kmdGo", q:"How did the interview go?", type:"medium" },
+    { id:"kmdDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"kmdWell", q:"What went well?", type:"medium" },
+    { id:"kmdConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"kmdCount", q:"How many other people are in the pipeline?", type:"short" },
+    { id:"kmdStage", q:"What stage?", type:"short" },
+    { id:"kmdFrom", q:"Are the other options from agencies or internal?", type:"short" },
+    { id:"kmdCompare", q:"How does this candidate compare to the other ones in the process/that they've spoken with?", type:"short" },
+    { id:"kmdLeft", q:"How was it left?", type:"medium" },
+    { id:"kmdNext", q:"What's the next step?", type:"medium" },
+    { id:"kmdSalary", q:"Are they still comfortable with the submitted salary for the candidate?", type:"medium" },
+    { id:"kmdFit", q:"Could they see the candidate fitting into their team?", type:"medium" },
+
+    { type:"section", q:"Final Interview Debrief" },
+    { id:"kfdGo", q:"How did the interview go?", type:"medium" },
+    { id:"kfdDiscuss", q:"What did you discuss?", type:"medium" },
+    { id:"kfdLike", q:"What did you like about them?", type:"medium" },
+    { id:"kfdOthers", q:"What other candidates do they have in the pipeline?", type:"medium" },
+    { id:"kfdCompare", q:"How does your candidate compare to the others they've seen?", type:"medium" },
+    { id:"kfdFit", q:"Could the client see the candidate fitting into their team/company?", type:"medium" },
+    { id:"kfdOffer", q:"Will they be offering your candidate?", type:"short" },
+    { id:"kfdStart", q:"When would they want the candidate to start?", type:"short" },
+    { id:"kfdComp", q:"If they do progress to an offer, what level of compensation do they see the candidate at?", type:"parts", parts:["Base", "Annual bonus", "Sign-on bonus", "Equity"] },
+
+    { type:"section", q:"Notes" },
+    { id:"kNotes", q:"Notes", type:"long", bare:true },
+    { type:"endpanel" }
+]};
 const NOTES = {};
 for (const k in NOTE_PAGES) NOTES[k] = store.get(NOTE_PAGES[k].key, {});
 const saveNotes = k => store.set(NOTE_PAGES[k].key, NOTES[k]);
 const blankRow = g => Object.fromEntries(g.fields.map(gf => [gf.id, gf.type === "checks" ? [] : ""]));
-const isWide = f => f.wide || f.type === "long" || f.type === "yesno" || f.type === "group" || f.type === "parts" || f.type === "section" || f.type === "script";
-const partKey = (f, p) => `${f.id}_${p.toLowerCase()}`;
+const isWide = f => f.wide || f.type === "long" || f.type === "yesno" || f.type === "group" || f.type === "parts" || f.type === "section" || f.type === "script" || f.type === "sub";
+const partKey = (f, p) => `${f.id}_${p.toLowerCase().replace(/[^a-z0-9/-]+/g, "-")}`;
 
 function noteControl(page, f, val, path){
-  if (f.type === "group" || f.type === "section" || f.type === "script") return "";
+  if (f.type === "group" || f.type === "section" || f.type === "script" || f.type === "sub") return "";
   const id = `${page}-${path}`;
   const data = `data-path="${esc(path)}"`;
   if (f.type === "long") return `<textarea id="${id}" ${data}${f.ph ? ` placeholder="${esc(f.ph)}"` : ""}>${esc(val || "")}</textarea>`;
   if (f.type === "medium") return `<textarea class="mid" id="${id}" ${data}>${esc(val || "")}</textarea>`;
   if (f.type === "short") return `<input type="${f.input || "text"}" id="${id}" ${data} value="${esc(val || "")}" autocomplete="off">`;
   if (f.type === "select") return `<select id="${id}" ${data}><option value="">Select</option>${f.options.map(o => `<option${val === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-  if (f.type === "parts") return `<div class="parts" role="group" aria-labelledby="${id}-l">${f.parts.map(p => {
+  if (f.type === "parts") return `<div class="parts${f.parts.length === 4 ? " four" : ""}" role="group" aria-labelledby="${id}-l">${f.parts.map(p => {
     const k = partKey(f, p);
     return `<div class="field"><label for="${page}-${k}">${esc(p)}</label><input type="text" id="${page}-${k}" data-path="${k}" value="${esc(NOTES[page][k] || "")}" autocomplete="off"></div>`;
   }).join("")}</div>`;
@@ -4185,6 +4397,7 @@ function renderNotes(page){
     }
     if (f.type === "section") return `<div class="notes-sec"><h2>${esc(f.q)}</h2></div>`;
     if (f.type === "script") return `<div class="field full"><p class="spec-script">${esc(f.text)}</p></div>`;
+    if (f.type === "sub") return `<h3 class="notes-sub">${esc(f.q)}</h3>`;
     // bare: the section heading is the label, so the box shows none and copies as the answer alone
     let html = `<div class="field${isWide(f) ? " full" : ""}">${f.bare ? `<label class="sr" for="${page}-${f.id}">${esc(f.q)}</label>` : noteLabel(page, f, f.id)}${noteControl(page, f, N[f.id], f.id)}`;
     if (f.detail && N[f.id] === f.detail.when){
@@ -4201,6 +4414,7 @@ function renderNotes(page){
         </fieldset>`).join("")}</div>
         <div style="margin-top:10px"><button type="button" class="btn" data-add-group="${g.id}">${esc(g.add)}</button></div>`;
     }
+    if (f.hint) html += `<span class="hint">${esc(f.hint)}</span>`;
     html += `</div>`;
     // reveal: a dropdown answer that opens a row of boxes (M.A.N. No -> Money / Authority / Need)
     if (f.reveal && N[f.id] === f.reveal.when){
@@ -4304,15 +4518,20 @@ function notesBlocks(page){
     const lines = g.fields.map(gf => ({ q:gf.q, v:noteValue(gf, row[gf.id]) })).filter(l => l.v);
     return lines.length ? [{ h:`${g.label} ${i + 1}` }, ...lines] : null;
   }).filter(Boolean);
-  let section = null, panel;
+  let section = null, sub = null, panel;
   // Only the panel in use is copied: the open one, else the last one opened, else any with answers
   const use = N._open || N._use;
-  const push = block => { if (section){ out.push([{ h:section, sec:true }]); section = null; } out.push(block); };
+  const push = block => {
+    if (section){ out.push([{ h:section, sec:true }]); section = null; }
+    if (sub){ block = [{ h:sub }, ...block]; sub = null; }
+    out.push(block);
+  };
   for (const f of P.fields){
-    if (f.type === "panel"){ panel = f.id; section = null; continue; }
-    if (f.type === "endpanel"){ panel = undefined; section = null; continue; }
+    if (f.type === "panel"){ panel = f.id; section = sub = null; continue; }
+    if (f.type === "endpanel"){ panel = undefined; section = sub = null; continue; }
     if (panel && use && panel !== use) continue;
-    if (f.type === "section"){ section = f.q; continue; }
+    if (f.type === "section"){ section = f.q; sub = null; continue; }
+    if (f.type === "sub"){ sub = f.q; continue; }
     if (f.copy === false || f.type === "script") continue;
     if (f.type === "group"){
       const rows = groupBlocks(f.group, N[f.group.id]);
@@ -4326,6 +4545,7 @@ function notesBlocks(page){
     }
     let v = noteValue(f, N[f.id]);
     if (!v) continue;
+    if (f.input === "date") v = longDate(v) || v;
     if (f.detail && v === f.detail.when){ const d = noteValue(null, N[f.id + "Detail"]); if (d) v = `${v}, ${d}`; }
     if (f.reveal && v === f.reveal.when){
       push([{ q:f.q, v }, ...f.reveal.parts.map(p => ({ q:p, v:noteValue(null, N[partKey(f, p)]) })).filter(l => l.v)]);
@@ -4337,7 +4557,7 @@ function notesBlocks(page){
   return out;
 }
 // "Question? answer" for questions, "Label: answer" for the rest
-const qSep = q => q.endsWith("?") ? "" : ":";
+const qSep = q => /\?[\u201d"]?$/.test(q) ? "" : ":";
 function blocksText(blocks){
   return blocks.map(b => b.map(l => l.h != null ? l.h : l.a != null ? l.a
     : l.v.includes("\n") ? `${l.q}${qSep(l.q)}\n${l.v}` : `${l.q}${qSep(l.q)} ${l.v}`).join("\n")).join("\n\n");
@@ -4511,7 +4731,7 @@ Important Rules
 
 Final goal: Deliver a concise, evidence-backed shortlist of the most likely end clients behind this agency's job postings from the past 30 days, suitable for quick review and business development research.`;
 
-const S = Object.assign({ agency:"", jd:"", company:"", position:"", test:false }, store.get("md.stalk", {}));
+const S = Object.assign({ agency:"", role:"", jd:"", company:"", position:"", test:false }, store.get("md.stalk", {}));
 /* Internal test: the user's own job post, with no agency, link or posting date. The prompt plays a competing recruiter
    trying to name the client, then lists the giveaways and how to blur them */
 const STALK_TEST_PROMPT = `Job Ad Anonymity Test
@@ -4542,23 +4762,28 @@ function stalkTestUi(){
   sJd.placeholder = on ? "Paste your own job post here\u2026" : "Paste the agency's job ad here\u2026";
 }
 function renderStalk(){
-  ["agency","jd","company","position"].forEach(k => { $("#s-" + k).value = S[k]; });
+  ["agency","role","jd","company","position"].forEach(k => { $("#s-" + k).value = S[k]; });
+  $("#s-position").placeholder = S.role.trim();
   stalkTestUi();
   sDate.value = isoToday();   // always starts on today; change it for this visit only
   sPrompt.value = store.get("md.stalk.prompt", DEFAULT_STALK_PROMPT);
   updateStalkCount();
 }
-["agency","jd","company","position"].forEach(k => {
+["agency","role","jd","company","position"].forEach(k => {
   const el = $("#s-" + k);
-  el.addEventListener("input", () => { S[k] = el.value; saveS(); if (k === "jd") updateStalkCount(); });
+  el.addEventListener("input", () => { S[k] = el.value; saveS(); if (k === "jd") updateStalkCount(); if (k === "role") $("#s-position").placeholder = el.value.trim(); });
 });
 $("#s-test").addEventListener("change", e => { S.test = e.target.checked; saveS(); stalkTestUi(); if (S.test) sJd.focus({ preventScroll:true }); });
 sPrompt.addEventListener("input", () => store.set("md.stalk.prompt", sPrompt.value));
 $("#s-prompt-reset").addEventListener("click", () => { sPrompt.value = DEFAULT_STALK_PROMPT; store.set("md.stalk.prompt", DEFAULT_STALK_PROMPT); });
 
 function stalkPrompt(){
+  const role = S.role.trim();
   if (S.test) return `${STALK_TEST_PROMPT.replace(/\[TODAY'S DATE\]/g, longDate(isoToday()))}
-
+${role ? `
+POSITION
+${role}
+` : ""}
 MY JOB AD
 """
 ${S.jd.trim()}
@@ -4566,13 +4791,17 @@ ${S.jd.trim()}
   const agency = S.agency.trim(), today = longDate(sDate.value) || longDate(isoToday()), jd = S.jd.trim();
   const body = (sPrompt.value.trim() || DEFAULT_STALK_PROMPT)
     .replace(/\[RECRUITMENT AGENCY\]/g, agency).replace(/\[TODAY'S DATE\]/g, today);
-  return jd ? `${body}
+  const pos = role ? `
+
+POSITION
+The job title they're hiring for: ${role}. Start with this role: find ${agency}'s posting for it and work out its end client first, then cover the agency's other recent postings.` : "";
+  return jd ? `${body}${pos}
 
 JOB DESCRIPTION
 One of ${agency}'s job ads, to start from:
 """
 ${jd}
-"""` : body;
+"""` : body + pos;
 }
 function stalkReady(){
   if (S.test){ if (S.jd.trim()) return true; toast("Paste your job post first"); sJd.focus(); return false; }
@@ -4592,7 +4821,7 @@ $("#s-copy").addEventListener("click", async () => {
 
 // Starts the Middleton entry with the company and position; the rest is filled in there
 $("#s-to-middleton").addEventListener("click", () => {
-  const company = S.company.trim(), position = S.position.trim();
+  const company = S.company.trim(), position = S.position.trim() || S.role.trim();   // the ad's position stands in until you type the one you found
   if (!company && !position){ toast("Add the company or position first"); $("#s-company").focus(); return; }
   const inProgress = entryInProgress();
   if (inProgress && !confirm("The Middleton Method form already has an entry in progress. Replace it with this company and position?")) return;
@@ -4605,7 +4834,7 @@ $("#s-to-middleton").addEventListener("click", () => {
   $("#m-link").focus({ preventScroll:true });
 });
 $("#s-clear").addEventListener("click", () => {
-  Object.assign(S, { agency:"", jd:"", company:"", position:"" }); saveS(); renderStalk();   // The internal-test box stays as it was
+  Object.assign(S, { agency:"", role:"", jd:"", company:"", position:"" }); saveS(); renderStalk();   // The internal-test box stays as it was
   toast("Cleared"); (S.test ? sJd : $("#s-agency")).focus();
 });
 
@@ -5096,8 +5325,8 @@ function scrollToPage(smooth){
   const top = sec.getBoundingClientRect().top + window.scrollY - $(".top").offsetHeight;
   window.scrollTo({ top:Math.max(0, top), behavior:smooth && !REDUCED ? "smooth" : "auto" });
 }
-const VIEW_NAME = { dashboard:"Dashboard", middleton:"Middleton Method", boolean:"RIG", match:"Candidate Match", notes:"Candidate Notes", spec:"Job Spec", source:"Candidate Sourcing", stalk:"Ad Stalk" };
-const HERO_ORDER = ["stalk", "boolean", "spec", "match", "notes", "source", "dashboard", "middleton"];   // three on the left, three on the right, the last two are the bottom row
+const VIEW_NAME = { dashboard:"Dashboard", middleton:"Middleton Method", boolean:"RIG", match:"Candidate Match", notes:"Candidate Notes", spec:"Job Spec", source:"Candidate Sourcing", stalk:"Ad Stalk", post:"Post Interview" };
+const HERO_ORDER = ["stalk", "boolean", "spec", "match", "notes", "source", "dashboard", "middleton", "post"];   // three on the left, three on the right, the last three are the bottom row
 function setHero(name){
   // The page you're on sits in the bottom middle, under her; Dashboard takes its usual spot
   const nav = $("#dash-hero .orbit");
@@ -7734,7 +7963,7 @@ const SPOTS = [
 const PAGES = [
   { k:/dash ?board/, view:"dashboard" }, { k:/middle ?ton|middle town/, view:"middleton" }, { k:/\brig\b|boolean/, view:"boolean" },
   { k:/candidate match|\bmatch\b/, view:"match" }, { k:/candidate notes|\bnotes\b/, view:"notes" }, { k:/job spec|\bspec\b/, view:"spec" },
-  { k:/sourc(e|ing)/, view:"source" }, { k:/a(d|dd) st(alk|ock)|stalk|agency/, view:"stalk" }, { k:/\bhome\b|your (mind|brain)|main screen|start screen/, view:"home" }
+  { k:/sourc(e|ing)/, view:"source" }, { k:/post[- ]?interview|debrief/, view:"post" }, { k:/a(d|dd) st(alk|ock)|stalk|agency/, view:"stalk" }, { k:/\bhome\b|your (mind|brain)|main screen|start screen/, view:"home" }
 ];
 const CMD_RE = /^(ok(ay)? |hey |please |piper,? |can you |could you |would you |i want to |i need to |let me )*(open|go( back)?( to)?|back to|take me( back)?( to)?|bring (me )?(up|to|back)|pull up|show( me)?|navigate to|switch to|jump to|head to|find|wheres|where (is|are|do i|can i|would i|should i))\b/;
 function command(q){
@@ -7749,6 +7978,7 @@ const KB = [
   { k:/gap|fit score|score.*(resume|candidate)|resume|proof point|bullet|match/, a:"Candidate Match tab. Paste the resume: the keyword match is instant, the five proof points are drafted from the resume, and the Fit score prompt now also lists the gaps and 10 to 15 screening questions.", act:{ label:"Open Candidate Match", view:"match" } },
   { k:/boolean|search string|\brig\b|linkedin|sourc|keyword search/, a:"The RIG tab: Role, Industry, Geography, then the job description. Copy the prompt, paste the answer back, and Clean up puts it in house format.", act:{ label:"Open RIG", view:"boolean" } },
   { k:/candidate notes?|intake|notes for (the )?crm/, a:"Candidate Notes holds the intake questions for the candidate call. Copy notes puts the answers on your clipboard, questions in bold.", act:{ label:"Open Candidate Notes", view:"notes" } },
+  { k:/post[- ]?interview|debrief|after (the )?interview|counter ?offer/, a:"Post Interview: Candidate Post Interview and Client Post Interview, one open at a time. Fill in the stage you're on; Copy notes takes only the boxes with answers.", act:{ label:"Open Post Interview", view:"post" } },
   { k:/job spec|spec sheet|speed spec|job order|hiring manager call/, a:"Job Spec: the contact fields up top, then Speed Spec or the full Job Spec Sheet. Only one is open at a time.", act:{ label:"Open Job Spec", view:"spec" } },
   { k:/agency|ad stalk|end client|real client|who.*client/, a:"Ad Stalk: paste the agency's ad and I'll hand off a research prompt to find the end client. Then send the company and position to the Middleton Method.", act:{ label:"Open Ad Stalk", view:"stalk" } },
   { k:/news|funding|form ?d|raised|investor|funded/, a:"Medtech news and new money are at the bottom of the Dashboard, with a prompt that checks FormDs.com and SEC Form D filings for who's likely to hire.", act:{ label:"Show me", view:"dashboard", scroll:"#d-fund" } },
@@ -10045,7 +10275,7 @@ if (E.num == null) E.num = nextNum();
 pipeline().jobs.filter(j => isClosed(j.status) && !CLOSED[looseKey(j.company, j.position)]?.[j.opening - 1]).forEach(j => markClosure(j.key, true));
 renderEntryForm(); renderLog();
 renderMatch();
-renderNotes("notes"); renderNotes("spec");
+renderNotes("notes"); renderNotes("spec"); renderNotes("post");
 renderStalk();
 if (DEMO) demoStart(); else showGate();
 
