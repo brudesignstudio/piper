@@ -609,7 +609,7 @@ select.st-filled option,select.st-coworker option,select.st-won option{backgroun
 .scr-q li.asked{opacity:.62}
 .scr-q li.asked::before{content:"\2713";background:var(--good);color:#04130A;font-size:18px;font-weight:700}
 #scr-t{min-height:340px}
-#scr-jd{min-height:180px}
+#scr-jd,#scr-cv{min-height:180px}
 .scr h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .scr .sec{display:grid;gap:8px}
 #scr-list{list-style:none;padding:0;margin:0}
@@ -992,6 +992,8 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
    .fly is the way in, the button inside it does the hovering (side to side and up and down at different speeds, so each wanders its own path).
    They hold still under the pointer so they're easy to click. No blur on these: there's nothing behind them to frost, and it would repaint every frame. */
 .orbit{--k:.4;width:100%;max-width:520px}
+/* Small screens wrap three to a row; Post Interview moves ahead so the last row reads Post Interview, Dashboard, Middleton Method */
+.fly:nth-child(7),.fly:nth-child(8){order:1}
 .fly{position:relative;display:block;width:calc((100% - 20px) / 3);height:66px;opacity:0;transform:translate(var(--fx),var(--fy)) scale(.7);transition:transform 1.1s cubic-bezier(.16,.84,.3,1),opacity .5s}
 .orbit.show .fly{opacity:1;transform:none}
 .orbit button{width:100%;height:100%;padding:8px;border-radius:16px;font-size:11.5px;letter-spacing:.08em;line-height:1.35;text-wrap:balance;opacity:1;transform:none;transition:background .15s,border-color .15s,box-shadow .15s;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1012,7 +1014,7 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
 .home-stage .mind{width:min(560px,86vw,max(150px,calc(100vh - 440px)));width:min(560px,86vw,max(150px,calc(100dvh - 440px)))}
 /* Room to spread out: three each side of her and one under her words. --m is her size; every position is measured from her centre */
 @media (min-width:1000px) and (min-height:560px){
-  .home-stage{--m:min(560px,50vh);--tw:clamp(120px,9.4vw,160px);--th:clamp(84px,14vh,124px);--near:max(24vw,300px);--far:max(30vw,380px);padding-bottom:calc(var(--th) + 22px)}
+  .home-stage{--m:min(560px,50vh);--tw:clamp(120px,9.4vw,160px);--th:clamp(84px,14vh,124px);--near:max(24vw,300px);--far:max(30vw,380px);--row-gap:clamp(40px,4.5vw,84px);padding-bottom:calc(var(--th) + 22px)}
   .home-stage .mind{width:var(--m)}
   .orbit{--k:1.4;position:absolute;inset:0;display:block;max-width:none;margin:0;pointer-events:none}
   .fly{position:absolute;left:calc(50% + var(--rx));top:calc(var(--m) * .5 + var(--ry));width:var(--tw);height:var(--th);margin:calc(var(--th) / -2) 0 0 calc(var(--tw) / -2)}
@@ -1024,8 +1026,9 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
   .fly:nth-child(5){--rx:var(--far);--ry:calc(var(--m) * .03)}
   .fly:nth-child(6){--rx:var(--near);--ry:calc(var(--m) * .46)}
   .fly:nth-child(7){left:50%;top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
-  .fly:nth-child(8){left:calc(50% + var(--tw) + 14px);top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
-  .fly:nth-child(9){left:calc(50% - var(--tw) - 14px);top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
+  /* The bottom row: Dashboard centred under her, Middleton Method and Post Interview the same distance either side */
+  .fly:nth-child(8){left:calc(50% + var(--tw) + var(--row-gap));top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
+  .fly:nth-child(9){left:calc(50% - var(--tw) - var(--row-gap));top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
 }
 /* Picking a page: the others get pulled in behind her mind, the chosen one comes out in front of her */
 .home-stage .mind-wrap{z-index:2}
@@ -1831,7 +1834,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
           <div class="card-h"><h2>PIPER's read</h2><button type="button" class="btn ghost" id="d-read-say">Read it to me</button></div>
           <ul class="read" id="d-read"></ul>
           <div class="row" style="margin-top:14px">
-            <a class="btn primary" id="d-read-deep" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy for a deeper read &amp; open ChatGPT &#8599;</a>
+            <a class="btn primary" id="d-read-deep" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy for a deeper read &amp; open Copilot &#8599;</a>
           </div>
         </div>
 
@@ -1933,7 +1936,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
           <ul class="news" id="d-fund"></ul>
           <p class="lede" style="margin-top:12px">For today's Form D filings and funding rounds, copy the research prompt and open a new tab. It checks FormDs.com and SEC EDGAR and lists who's likely to hire.</p>
           <div class="row" style="margin-top:10px">
-            <a class="btn primary" id="d-fund-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy prompt &amp; open ChatGPT &#8599;</a>
+            <a class="btn primary" id="d-fund-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy prompt &amp; open Copilot &#8599;</a>
           </div>
           <div class="link-list">
             <a class="btn ghost" href="https://www.formds.com/" target="_blank" rel="noopener">FormDs.com &#8599;</a>
@@ -2013,7 +2016,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
             <div class="step-h"><h2>Get the Boolean string</h2></div>
             <p class="lede">Copies your RIG, the job description and your format rules as one prompt and opens a new tab. Paste it there with ⌘V / Ctrl+V and send.</p>
             <div class="row">
-              <a class="btn primary big" id="g-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy prompt &amp; open ChatGPT ↗</a>
+              <a class="btn primary big" id="g-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy prompt &amp; open Copilot ↗</a>
               <button type="button" class="btn ghost" id="g-copy">Copy prompt only</button>
             </div>
             <details class="rules">
@@ -2021,7 +2024,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
               <div class="field">
                 <label class="sr" for="g-rules">Format rules sent with every prompt</label>
                 <textarea id="g-rules" rows="7"></textarea>
-                <div class="row"><span class="hint grow">Edits here are remembered in this browser. Every prompt also asks ChatGPT to find the niche within the niche (like pVAD within structural heart) and build the string around people already in it.</span><button type="button" class="btn ghost" id="g-rules-reset">Reset to default</button></div>
+                <div class="row"><span class="hint grow">Edits here are remembered in this browser. Every prompt also asks Copilot to find the niche within the niche (like pVAD within structural heart) and build the string around people already in it.</span><button type="button" class="btn ghost" id="g-rules-reset">Reset to default</button></div>
               </div>
             </details>
           </div>
@@ -2101,9 +2104,9 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
             </form>
             <div class="fit">
               <div class="step-h"><h3>Fit score</h3><small>Optional</small></div>
-              <p class="lede">Copies the resume and the job description as one prompt and opens a new tab, which scores the fit as a percentage using what it knows about the industry, not just keywords, names the biggest gaps between the resume and the job description, and writes 10&ndash;15 screening questions to close them.</p>
+              <p class="lede">Copies the resume and the job description as one prompt and opens Copilot, which gives three scores: keyword fit, hard requirements fit and niche fit. Then it names the biggest gaps between the resume and the job description and writes screening questions to close them: none under a 75% overall fit, 15 at 75&ndash;84%, 12 at 85&ndash;89%, 10 at 90&ndash;94%, 8 at 95&ndash;96% and 5 at 97% and up.</p>
               <div class="row">
-                <a class="btn primary" id="x-fit-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy &amp; score in ChatGPT ↗</a>
+                <a class="btn primary" id="x-fit-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy &amp; score in Copilot ↗</a>
                 <button type="button" class="btn ghost" id="x-fit-copy">Copy prompt only</button>
               </div>
               <div class="row"><button type="button" class="btn" id="x-to-screen">Paste the questions into the screening call &rarr;</button></div>
@@ -2119,7 +2122,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
             <p class="lede">The bullets on the right are drafted from the candidate's own resume lines. For smoother wording, copy the prompt and paste the 5 bullets you get back here.</p>
             <label class="check"><input type="checkbox" id="x-strip" checked> Leave the candidate's name, email, phone and links out of the prompt</label>
             <div class="row">
-              <a class="btn primary" id="x-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy prompt &amp; open ChatGPT ↗</a>
+              <a class="btn primary" id="x-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy prompt &amp; open Copilot ↗</a>
               <button type="button" class="btn ghost" id="x-copy-prompt">Copy prompt only</button>
             </div>
             <details class="rules">
@@ -2134,7 +2137,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
               <label for="x-answer">Paste the bullets</label>
               <textarea id="x-answer" class="short" placeholder="Paste the 5 bullets here…"></textarea>
             </div>
-            <div class="status" id="x-status" aria-live="polite"></div>
+            <div class="row"><div class="status grow" id="x-status" aria-live="polite"></div><button type="button" class="btn ghost" id="x-answer-clear">Clear</button></div>
           </div>
         </div>
 
@@ -2283,7 +2286,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
           <div class="spec-body" id="scr-body" hidden>
             <div class="sec">
               <h3><label for="scr-q">Screening questions</label></h3>
-              <textarea id="scr-q" class="short" style="min-height:150px" placeholder="Paste the 10&ndash;15 numbered questions here"></textarea>
+              <textarea id="scr-q" class="short" style="min-height:150px" placeholder="Paste the numbered questions here (5&ndash;15, by fit score)"></textarea>
               <span class="hint">The Fit score prompt on the Candidate Match tab writes these. Up to 15.</span>
             </div>
             <div class="sec">
@@ -2299,8 +2302,13 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
               <textarea id="scr-jd" placeholder="Paste the job description here"></textarea>
               <div class="row"><button type="button" class="btn ghost" id="scr-jd-rig">Use the one from the RIG tab</button></div>
             </div>
+            <div class="sec">
+              <h3><label for="scr-cv">Resume</label></h3>
+              <textarea id="scr-cv" placeholder="Paste the candidate's resume here"></textarea>
+              <div class="row"><button type="button" class="btn ghost" id="scr-cv-match">Use the one from Candidate Match</button><span class="hint grow">Emails, phone numbers and links are left out of the prompt.</span></div>
+            </div>
             <div class="row">
-              <a class="btn primary big" id="scr-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy &amp; open ChatGPT &#8599;</a>
+              <a class="btn primary big" id="scr-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy &amp; open Copilot &#8599;</a>
               <button type="button" class="btn ghost" id="scr-copy">Copy prompt only</button>
               <span class="grow"></span>
               <button type="button" class="btn ghost" id="scr-clear">Clear everything</button>
@@ -2325,10 +2333,10 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
           <div class="notes-form" id="spec-form"></div>
           <div class="spec-gpt">
             <div class="row">
-              <a class="btn primary" id="spec-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy to ChatGPT &#8599;</a>
+              <a class="btn primary" id="spec-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy to Copilot &#8599;</a>
               <button type="button" class="btn ghost" id="spec-copy">Copy prompt only</button>
             </div>
-            <span class="hint">Copies the questions from the spec you're using (Speed Spec or Job Spec Sheet), your notes and the transcript. ChatGPT answers every question from the call and lists anything that still wasn't covered.</span>
+            <span class="hint">Copies the questions from the spec you're using (Speed Spec or Job Spec Sheet), your notes and the transcript. Copilot answers every question from the call and lists anything that still wasn't covered.</span>
           </div>
           <div class="notes-foot row">
             <button type="button" class="btn primary big" data-copy-notes="spec">Copy notes</button>
@@ -2454,7 +2462,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
             <div class="step-h"><h2>Find the end client</h2></div>
             <p class="lede">Copies the research prompt with the agency, today's date and the job description, and opens a new tab. Paste it there with ⌘V / Ctrl+V and send.</p>
             <div class="row">
-              <a class="btn primary big" id="s-open" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy prompt &amp; open ChatGPT ↗</a>
+              <a class="btn primary big" id="s-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy prompt &amp; open Copilot ↗</a>
               <button type="button" class="btn ghost" id="s-copy">Copy prompt only</button>
             </div>
             <details class="rules">
@@ -2818,7 +2826,7 @@ $("#b-clear").addEventListener("click", () => {
   $("#g-answer").value = ""; $("#g-status").textContent = ""; updateCopyBtn(); roleEl.focus();
 });
 
-/* ---------- ChatGPT hand-off: copy a prompt out, clean the answer that comes back ---------- */
+/* ---------- Copilot hand-off: copy a prompt out, clean the answer that comes back ---------- */
 const DEFAULT_RULES = `Write a Boolean search string to find candidates for this role.
 - Put it all on one single line.
 - Put quotation marks around every phrase and every single term.
@@ -2837,10 +2845,23 @@ const HYPER_NICHE = `FIND THE NICHE WITHIN THE NICHE FIRST (think it through, bu
 1. Name the broad niche this role sits in (for example: structural heart).
 2. Name the hyper-niche inside it that this exact role lives in (for example: pVAD, percutaneous ventricular assist devices, within structural heart). Work it out from the job description, the company's About section, its products and its competitors.
 3. Build the string around someone who already has hands-on experience in that hyper-niche: a required AND group made of the hyper-niche's own language, such as its device and therapy names, acronyms, procedures, and the competing companies and products in that exact space.
-4. Then add the job's must-haves (title variations, the key skills and credentials from the job description, and the location) so the people it finds also check most, if not all, of the requirements.
+4. Then layer on the job's must-haves from the rules above, so the people it finds also check most, if not all, of the requirements.
 5. Don't widen back out to the broad niche. Broad-niche terms can support the hyper-niche group, never replace it.`;
-function chatgptPrompt(){
-  const role = roleEl.value.trim(), industry = indEl.value.trim(), geo = geoEl.value.trim(), jd = jdEl.value.trim(), about = aboutEl.value.trim();
+/* Every prompt carries each piece of text once. A line pasted twice (LinkedIn copies often double up) goes in the
+   first time only, and the company About drops any line the job description already has (most JDs open with one). */
+const lineKey = l => String(l || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function onceOnly(text, ...already){
+  const seen = new Set(), out = [];
+  already.forEach(a => String(a || "").split(/\r?\n/).forEach(l => { const k = lineKey(l); if (k.length >= 25) seen.add(k); }));
+  for (const l of String(text || "").split(/\r?\n/)){
+    const k = lineKey(l);
+    if (k.length >= 25){ if (seen.has(k)) continue; seen.add(k); }
+    out.push(l);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function copilotPrompt(){
+  const role = roleEl.value.trim(), industry = indEl.value.trim(), geo = geoEl.value.trim(), jd = onceOnly(jdEl.value), about = onceOnly(aboutEl.value, jd);
   return `${(rulesEl.value.trim() || DEFAULT_RULES)}
 
 ${HYPER_NICHE}
@@ -2866,13 +2887,13 @@ function promptReady(){
 }
 $("#g-open").addEventListener("click", e => {
   if (!promptReady()){ e.preventDefault(); return; }
-  // The link opens ChatGPT in a new tab on its own; the copy happens in the same click.
-  copyText(chatgptPrompt()).then(ok => toast(ok ? "Prompt copied. Paste it in the new tab." : "Copy was blocked. Use Copy prompt only, then paste."));
+  // The link opens Copilot in a new tab on its own; the copy happens in the same click.
+  copyText(copilotPrompt()).then(ok => toast(ok ? "Prompt copied. Paste it in the new tab." : "Copy was blocked. Use Copy prompt only, then paste."));
   setTimeout(() => $("#g-answer").focus({ preventScroll:true }), 300);
 });
 $("#g-copy").addEventListener("click", async () => {
   if (!promptReady()) return;
-  const ok = await copyText(chatgptPrompt());
+  const ok = await copyText(copilotPrompt());
   toast(ok ? "Prompt copied" : "Copy was blocked by this browser.");
 });
 
@@ -2882,7 +2903,7 @@ function cleanBoolean(raw){
     .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u00a0/g, " ");
   const lines = s.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   if (lines.length > 1){
-    // Keep the lines that are part of the string (quotes, parentheses or operators); drop ChatGPT's chatter around it
+    // Keep the lines that are part of the string (quotes, parentheses or operators); drop Copilot's chatter around it
     const parts = lines.filter(l => /["()]/.test(l) || /^(AND|OR|NOT)\b/i.test(l));
     s = (parts.length ? parts : lines).join(" ");
   }
@@ -3907,24 +3928,27 @@ function scrubResume(text, name){
 function bulletPrompt(){
   const r = lastResult || renderScore();
   const order = { preferred:0, required:1, resp:2, other:3 };
-  const hits = r.terms.filter(t => t.hit).sort((a, b) => order[a.tier] - order[b.tier]).map(t => t.display);
-  const pref = r.terms.filter(t => t.tier === "preferred").map(t => t.display);
-  const repeated = r.terms.filter(t => t.hit && (t.n || 0) > 1).sort((a, b) => b.n - a.n).slice(0, 8).map(t => t.display);
+  // Each keyword goes in one list only: what the JD keeps coming back to, then the nice-to-haves, then the rest
+  const hit = r.terms.filter(t => t.hit);
+  const repeated = hit.filter(t => (t.n || 0) > 1).sort((a, b) => b.n - a.n).slice(0, 8);
+  const rest = hit.filter(t => !repeated.includes(t)).sort((a, b) => order[a.tier] - order[b.tier]);
+  const pref = rest.filter(t => t.tier === "preferred"), other = rest.filter(t => t.tier !== "preferred");
+  const lists = [
+    repeated.length && `What the job description keeps coming back to, that this resume has: ${repeated.map(t => t.display).join(", ")}`,
+    pref.length && `Nice-to-haves this resume also has: ${pref.map(t => t.display).join(", ")}`,
+    other.length && `Other job description keywords this resume matches: ${other.map(t => t.display).join(", ")}`
+  ].filter(Boolean).join("\n");
   const resume = M.strip !== false ? scrubResume(M.resume, M.name) : M.resume;
   return `${(xRules.value.trim() || DEFAULT_BULLET_RULES)}
-
-Keywords this resume matches (preferred first): ${hits.join(", ") || "none found"}
-Preferred / nice-to-have skills in the job description: ${pref.join(", ") || "none listed"}
-What the job description keeps coming back to, that this resume has: ${repeated.join(", ") || "nothing repeated"}
-
+${lists ? `\n${lists}\n` : ""}
 JOB DESCRIPTION
 """
-${jdEl.value.trim().slice(0, 14000)}
+${onceOnly(jdEl.value).slice(0, 14000)}
 """
 
 RESUME
 """
-${resume.trim().slice(0, 16000)}
+${onceOnly(resume).slice(0, 16000)}
 """`;
 }
 function bulletPromptReady(){
@@ -3943,11 +3967,25 @@ $("#x-copy-prompt").addEventListener("click", async () => {
 });
 
 // Fit score: the resume and JD go out with an industry-aware scoring ask; the score lives in that tab
-const FIT_RULES = `You are an experienced recruiter in this industry. Score how well this candidate fits this job, from 0 to 100%. Use what you know about the industry and how these roles are really hired, not just exact keyword matches: weigh the must-have requirements most, then the level and years of experience, industry and regulatory background, and transferable skills. Reply with the score as a percentage on the first line, then 3 short reasons it's a fit. Then list the most notable gaps between the resume and the job description. Then, to fill in those gaps, give 10 to 15 questions I can ask the candidate on a screening call. List the questions as one simple numbered list, 1 to 15, with no titles, headings, sections, categories or bold.`;
+const FIT_RULES = `You are an experienced recruiter in this industry. Score how well this candidate fits this job with three separate scores, each from 0 to 100%. Use what you know about the industry and how these roles are really hired.
+1. Keyword fit: how many of the job description's key skills, tools, credentials and terms show up on the resume, counting clear equivalents, not just exact matches.
+2. Hard requirements fit: only the must-haves (required degree, years of experience, licenses or certifications, required experience, location or work authorization). Weigh what's met, partly met and missing.
+3. Niche fit: how deep the candidate is in the exact niche within the niche this role lives in (for example pVAD within structural heart, not just structural heart): the same products, therapies, technologies, procedures, customers and competitors.
+Reply with the three scores first, one per line, as "Keyword fit: X%", "Hard requirements fit: X%" and "Niche fit: X%", each followed by a one-line reason. Then "Overall fit: X%", the average of the three, rounded to a whole number. Then 3 short reasons it's a fit. Then list the most notable gaps between the resume and the job description.
+Then screening call questions to fill in those gaps. How many depends on the overall fit:
+- Under 75%: no questions. Write "No screening questions: under the 75% bar." and stop.
+- 75 to 84%: 15 questions
+- 85 to 89%: 12 questions
+- 90 to 94%: 10 questions
+- 95 to 96%: 8 questions
+- 97% and up: 5 questions
+Give exactly that many, as one plain numbered list, with no headings, sections or bold.`;
 function fitPrompt(){
   const resume = M.strip !== false ? scrubResume(M.resume, M.name) : M.resume;
-  const ctx = [B.role && `Role: ${B.role.trim()}`, B.industry && `Industry: ${B.industry.trim()}`, B.geo && `Geography: ${B.geo.trim()}`].filter(Boolean).join("\n");
-  const about = (B.about || "").trim();
+  const jd = onceOnly(jdEl.value), about = onceOnly(B.about, jd), jdKey = lineKey(jd);
+  // Role, industry and location only go in when the JD doesn't already say them
+  const ctx = [["Role", B.role], ["Industry", B.industry], ["Geography", B.geo]]
+    .filter(([, v]) => String(v || "").trim() && !jdKey.includes(lineKey(v))).map(([k, v]) => `${k}: ${v.trim()}`).join("\n");
   return `${FIT_RULES}
 ${ctx ? `\n${ctx}\n` : ""}${about ? `
 ABOUT THE COMPANY
@@ -3957,12 +3995,12 @@ ${about.slice(0, 4000)}
 ` : ""}
 JOB DESCRIPTION
 """
-${jdEl.value.trim().slice(0, 14000)}
+${jd.slice(0, 14000)}
 """
 
 RESUME
 """
-${resume.trim().slice(0, 16000)}
+${onceOnly(resume).slice(0, 16000)}
 """`;
 }
 $("#x-fit-open").addEventListener("click", e => {
@@ -3993,6 +4031,8 @@ function useBulletAnswer(){
 }
 $("#x-answer").addEventListener("paste", () => setTimeout(useBulletAnswer, 0));
 $("#x-answer").addEventListener("change", useBulletAnswer);
+// Empties the paste box for the next batch; the bullets already on the right stay
+$("#x-answer-clear").addEventListener("click", () => { $("#x-answer").value = ""; $("#x-status").textContent = ""; $("#x-answer").focus(); });
 
 
 /* ---------- Hand the candidate to the Middleton Method tab ---------- */
@@ -4157,7 +4197,7 @@ const NOTE_PAGES = {
 
     { type:"section", q:"Notes" },
     { id:"notes", q:"Notes", type:"long", bare:true },
-    // Not part of Copy notes: it goes to ChatGPT with the questions, to fill in what the notes missed
+    // Not part of Copy notes: it goes to Copilot with the questions, to fill in what the notes missed
     { type:"section", q:"Call transcript" },
     { id:"transcript", q:"Call transcript", type:"long", bare:true, copy:false, ph:"Paste the hiring manager call transcript here" }
   ]}
@@ -4552,9 +4592,9 @@ document.querySelectorAll("[data-clear-notes]").forEach(b => b.addEventListener(
   const page = b.dataset.clearNotes; NOTES[page] = {}; saveNotes(page); renderNotes(page); toast("Notes cleared");
 }));
 
-/* ---------- Job Spec transcript to ChatGPT ----------
+/* ---------- Job Spec transcript to Copilot ----------
    The questions from the spec in use (the top contact fields too), the notes taken so far and the
-   call transcript, so ChatGPT can answer every question and say which ones the call never covered. */
+   call transcript, so Copilot can answer every question and say which ones the call never covered. */
 function specQuestions(){
   const N = NOTES.spec, use = N._open || N._use || "speed", out = [];
   let panel, section = "Contact details", n = 0;
@@ -4883,7 +4923,10 @@ function pickVoice(){
 if (synth && synth.addEventListener) synth.addEventListener("voiceschanged", () => { VOICE.pick = pickVoice(); });
 let sayTimer, sayRun = 0;
 // How names should sound, when the voice would say them wrong. Only the speech changes; the text on screen doesn't.
-const SAY_AS = [[/\bjuansi\b/gi, "Juan See"], [/\bresum(e|é)s\b/gi, "résumés"], [/\bresum(e|é)\b/gi, "résumé"]];
+const SAY_AS = [[/\bjuansi\b/gi, "Juan See"],
+  // Quality standards, said the way the industry says them: "Eye-so thirteen four eighty-five", "Eye-so nine thousand one", "em dee sap"
+  [/\bISO[\s-]*13485\b/gi, "Eye-so thirteen four eighty-five"], [/\bISO[\s-]*9001\b/gi, "Eye-so nine thousand one"], [/\bISO\b/g, "Eye-so"], [/\bMDSAP\b/gi, "em dee sap"],
+  [/\bresum(e|é)s\b/gi, "résumés"], [/\bresum(e|é)\b/gi, "résumé"]];
 function say(text, on = {}){
   let clean = String(text).replace(/P\.I\.P\.E\.R\./g, "PIPER").replace(/\s+/g, " ").trim();
   for (const [re, sound] of SAY_AS) clean = clean.replace(re, sound);
@@ -4892,14 +4935,17 @@ function say(text, on = {}){
   // Without a voice she still glows for about as long as it would take to say it
   const guard = ms => { clearTimeout(sayTimer); sayTimer = setTimeout(() => { VOICE.speaking = false; }, Math.min(30000, ms)); };
   if (!VOICE.on || !synth || !UTTER){ VOICE.speaking = true; guard(900 + Math.min(clean.length, 320) * 62); return; }
-  synth.cancel();
+  // Newer Chrome finishes a cancel() a beat late and takes the next line down with it, so she only cancels when
+  // something is actually playing (or queued, like the sign-in's unlock line) and gives it a moment before speaking
+  const busy = synth.speaking || synth.pending;
+  if (busy) synth.cancel();
   VOICE.pick = VOICE.pick || pickVoice();
   // Long lines (a summary) go out a few sentences at a time: some browsers cut one long utterance off after about 15 seconds
   const parts = [];
   for (const sn of clean.split(/(?<=[.!?])\s+/)){
     if (parts.length && parts[parts.length - 1].length + sn.length < 220) parts[parts.length - 1] += " " + sn; else parts.push(sn);
   }
-  const run = ++sayRun; let i = 0, base = 0, over = false;
+  const run = ++sayRun; let i = 0, base = 0, over = false, started = false, retried = false;
   const end = () => {
     if (over) return; over = true;
     if (run === sayRun){ VOICE.speaking = false; VOICE.endedAt = Date.now(); clearTimeout(sayTimer); }
@@ -4910,7 +4956,16 @@ function say(text, on = {}){
     const u = new UTTER(piece);
     if (VOICE.pick) u.voice = VOICE.pick;
     u.rate = AS.on ? .95 : 1.0; u.pitch = 1.0;
-    if (!off) u.onstart = () => on.start && on.start();
+    let began = false;
+    u.onstart = () => { began = true; const first = !started; started = true; if (first) on.start && on.start(); };
+    // One more go at this piece: the browser dropped it or never started it
+    const again = () => {
+      retried = true; u.onstart = u.onend = u.onerror = u.onboundary = null; clearTimeout(wd);
+      if (synth.speaking || synth.pending) synth.cancel();
+      i--; base = off; setTimeout(() => { if (run === sayRun) next(); else end(); }, 150);
+    };
+    // Chrome on a Mac can get stuck "speaking" a line that never starts: if nothing has started in 2.5 seconds, clear it and try again
+    const wd = setTimeout(() => { if (!began && run === sayRun){ if (!retried) again(); else { u.onerror = null; synth.cancel(); end(); voiceStuck(); } } }, 2500);
     // Word marks: how far through the whole line she is (0 to 1), counted to the end of the word she's on
     u.onboundary = e => {
       kick();
@@ -4919,12 +4974,41 @@ function say(text, on = {}){
       if (!e.charLength){ const sp = piece.indexOf(" ", e.charIndex + 1); at = sp < 0 ? piece.length : sp; }
       on.word(Math.min(1, (off + at) / clean.length));
     };
-    u.onend = () => { if (run === sayRun && i < parts.length){ guard(2500 + parts[i].length * 95); next(); } else end(); };
-    u.onerror = end;
+    u.onend = () => { clearTimeout(wd); if (run === sayRun && i < parts.length){ guard(2500 + parts[i].length * 95); next(); } else end(); };
+    u.onerror = e => {
+      clearTimeout(wd);
+      if (run !== sayRun) return end();
+      // Caught by a cancel meant for the line before it: one more try
+      if ((e.error === "canceled" || e.error === "interrupted") && !began && !retried) return again();
+      // The browser won't speak before the first click on the page (a reload straight onto home): she says it on that click
+      if (e.error === "not-allowed") voiceOnFirstTouch(clean, run);
+      end();
+    };
+    VOICE.utter = u;   // held on to, or Chrome can throw it away mid-line and never say it ended
     synth.speak(u);
   };
   VOICE.speaking = true; guard(2500 + parts[0].length * 95);
-  next();
+  if (busy) setTimeout(() => { if (run === sayRun) next(); else end(); }, 120); else next();
+}
+// Twice in a row nothing started: the browser's speech has hung, which only a restart of the browser clears. Said once a visit.
+function voiceStuck(){
+  if (VOICE.stuckSaid) return;
+  VOICE.stuckSaid = true;
+  toast("PIPER's voice isn't coming through: the browser's speech is stuck. Quit the browser fully (Cmd+Q) and reopen it.");
+}
+// Safari only speaks if the first line starts inside a click. A silent real word does it: a blank line can leave Chrome on a Mac stuck.
+function unlockVoice(){
+  try { if (synth.speaking || synth.pending) synth.cancel(); const u = new UTTER("ok"); u.volume = 0; synth.speak(u); } catch(_){}
+}
+function voiceOnFirstTouch(line, run){
+  if (VOICE.waiting) return;
+  VOICE.waiting = true;
+  const go = () => {
+    removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); VOICE.waiting = false;
+    // Only if nothing else has spoken since; the click itself may start a new line of hers
+    setTimeout(() => { if (sayRun === run && VOICE.on) say(line); }, 60);
+  };
+  addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
 }
 function hush(){ sayRun++; if (synth) synth.cancel(); VOICE.speaking = false; VOICE.endedAt = Date.now(); clearTimeout(sayTimer); }
 function setVoice(on){
@@ -5206,7 +5290,7 @@ $("#gate-form").addEventListener("submit", e => {
   if (firstMeeting) MET.push(metKey(name));
   store.set("md.met", MET);
   // Speech has to start from the click itself in Safari; an empty line unlocks it for the greeting
-  if (VOICE.on && synth && UTTER){ try { synth.cancel(); synth.speak(new UTTER(" ")); } catch(_){} }
+  if (VOICE.on && synth && UTTER) unlockVoice();
   gate.classList.add("opening");
   setTimeout(() => gate.classList.add("open"), 520);
   setTimeout(() => { gate.hidden = true; document.body.classList.remove("gated"); }, 1800);
@@ -6011,7 +6095,7 @@ $("#d-add-todo").addEventListener("submit", e => {
   store.set("md.todos", TODOS); $("#d-todo-in").value = ""; renderDash();
 });
 $("#d-read-say").addEventListener("click", () => say([...$("#d-read").querySelectorAll("li")].map(li => li.textContent).join(" ")));
-// The link opens ChatGPT in a new tab on its own; the copy happens in the same click
+// The link opens Copilot in a new tab on its own; the copy happens in the same click
 $("#d-read-deep").addEventListener("click", () => {
   copyText(deepReadPrompt()).then(ok => toast(ok ? "Copied. Paste it in the new tab." : "Copy was blocked by this browser."));
 });
@@ -7408,9 +7492,9 @@ $("#mi-out").addEventListener("click", async e => {
    The questions box splits into numbered cards to read on the phone; the transcript and the
    job description go out with them so the answers get filled in and the fit assessed.
    ========================================================= */
-const SCR = Object.assign({ q:"", t:"", jd:"", open:false, asked:[] }, store.get("md.screen", {}));
+const SCR = Object.assign({ q:"", t:"", jd:"", cv:"", open:false, asked:[] }, store.get("md.screen", {}));
 const saveScr = () => store.set("md.screen", SCR);
-const scrQ = $("#scr-q"), scrT = $("#scr-t"), scrJd = $("#scr-jd"), scrToggle = $("#scr-toggle");
+const scrQ = $("#scr-q"), scrT = $("#scr-t"), scrJd = $("#scr-jd"), scrCv = $("#scr-cv"), scrToggle = $("#scr-toggle");
 function parseQuestions(raw){
   let lines = String(raw || "").replace(/\r/g, "").split("\n").map(l => l.replace(/\*\*|__/g, "").trim()).filter(Boolean);
   // A whole pasted answer: keep what comes after the last "questions" heading
@@ -7447,29 +7531,41 @@ $("#scr-list").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key
 scrQ.addEventListener("input", () => { SCR.q = scrQ.value; saveScr(); renderScreen(); });
 scrT.addEventListener("input", () => { SCR.t = scrT.value; saveScr(); renderScreen(); });
 scrJd.addEventListener("input", () => { SCR.jd = scrJd.value; saveScr(); });
+scrCv.addEventListener("input", () => { SCR.cv = scrCv.value; saveScr(); });
+$("#scr-cv-match").addEventListener("click", () => {
+  if (!M.resume.trim()){ toast("Candidate Match has no resume yet"); return; }
+  scrCv.value = SCR.cv = M.resume; saveScr(); toast("Resume added");
+});
 $("#scr-jd-rig").addEventListener("click", () => {
   if (!jdEl.value.trim()){ toast("The RIG tab has no job description yet"); return; }
   scrJd.value = SCR.jd = jdEl.value; saveScr(); toast("Job description added");
 });
 function screenPrompt(){
-  const qs = parseQuestions(SCR.q), jd = SCR.jd.trim();
-  return `You are an experienced recruiter in this industry. I ran a screening call with a candidate. Below are the screening questions I asked, the transcript of the call${jd ? ", and the job description" : ""}.
+  const qs = parseQuestions(SCR.q), jd = onceOnly(SCR.jd), cv = onceOnly(scrubResume(SCR.cv, ""));
+  const has = [jd && "the job description", cv && "the candidate's resume"].filter(Boolean);
+  return `You are an experienced recruiter in this industry. I ran a screening call with a candidate. Below are the screening questions, the call transcript${has.length ? ", " + has.join(" and ") : ""}.
 
-1. Go through the questions in order. For each one, write the question, then the candidate's answer from the transcript in 1 to 3 sentences. If the transcript doesn't answer it, write "Not covered".
-2. Then assess whether the candidate is a good fit for this job: a verdict (Strong fit, Possible fit or Not a fit), the top reasons, the gaps or risks that remain, and what to verify before submitting them.
-Use only the transcript${jd ? " and the job description" : ""}. Don't invent details.
+1. Score the candidate from 0 to 100% on how well they fit this job, based on the questions, the transcript${has.length ? ", " + has.join(" and ") : ""}. Put it on the first line as "Screening score: X%".
+2. Then lay out the screening questions in order. For each one, write the question, then the candidate's answer from the transcript in 1 to 3 sentences. If the call never answered it, write "Not covered".
+3. Then write one paragraph on why this candidate would be a good fit for the role. Keep it mostly positive, leading with their strongest matches. Only if more questions ended up as gaps or "Not covered" than real answers, say plainly where the fit falls short.
+Use only what's below. Don't invent details.
 
 SCREENING QUESTIONS
-${qs.map((q, i) => `${i + 1}. ${q}`).join("\n") || "(none listed; pull the key points from the transcript)"}
+${qs.map((q, i) => `${i + 1}. ${q}`).join("\n") || "(none listed; pull the key questions and answers from the transcript)"}
 
 CALL TRANSCRIPT
 """
-${SCR.t.trim().slice(0, 60000)}
+${onceOnly(SCR.t).slice(0, 60000)}
 """${jd ? `
 
 JOB DESCRIPTION
 """
 ${jd.slice(0, 14000)}
+"""` : ""}${cv ? `
+
+RESUME
+"""
+${cv.slice(0, 16000)}
 """` : ""}`;
 }
 function screenReady(){
@@ -7486,11 +7582,12 @@ $("#scr-clear").addEventListener("click", e => {
   const b = e.currentTarget;
   if (b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Confirm clear"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Clear everything"; }, 3000); return; }
   b.dataset.armed = ""; b.textContent = "Clear everything";
-  SCR.q = SCR.t = SCR.jd = ""; SCR.asked = []; scrQ.value = scrT.value = scrJd.value = ""; saveScr(); renderScreen(); toast("Screening call cleared");
+  SCR.q = SCR.t = SCR.jd = SCR.cv = ""; SCR.asked = []; scrQ.value = scrT.value = scrJd.value = scrCv.value = ""; saveScr(); renderScreen(); toast("Screening call cleared");
 });
 function openScreening(){ showView("notes"); setScrOpen(true); setTimeout(() => { $("#scr").scrollIntoView({ behavior:"smooth", block:"start" }); scrQ.focus({ preventScroll:true }); }, 30); }
 $("#x-to-screen").addEventListener("click", () => {
   if (!SCR.jd.trim() && jdEl.value.trim()){ SCR.jd = scrJd.value = jdEl.value; saveScr(); }
+  if (!SCR.cv.trim() && M.resume.trim()){ SCR.cv = scrCv.value = M.resume; saveScr(); }
   openScreening();
 });
 
@@ -7827,7 +7924,7 @@ document.addEventListener("click", e => {
 /* =========================================================
    ASK PIPER \u2014 the button bottom right
    Answers from what's in the app: today's calls, the pipeline, responses, KPIs, and where
-   things live. Anything else goes to ChatGPT with her personality and your numbers attached.
+   things live. Anything else goes to Copilot with her personality and your numbers attached.
    ========================================================= */
 const dock = $("#piper-dock"), panel = $("#piper-panel"), ppLog = $("#pp-log"), ppIn = $("#pp-in"), hushBtn = $("#pp-hush");
 // Her mind on screen: the home screen, or the section above a page while it's in view
@@ -7946,7 +8043,7 @@ function command(q){
 const KB = [
   { k:/paste.*(sheet|excel)|excel|spreadsheet|tracking sheet|import|unrepeated|de-?dup|call list/, a:"Middleton Method tab, Paste your sheet at the top. Copy the rows from Excel and paste: I list every job, every manager once by days since you last reached them, and the candidates. Tick who to call and they land on the dashboard.", act:{ label:"Open it", view:"middleton", open:"mi" } },
   { k:/screen(ing)?|transcript|questions? (for|to ask)|call questions/, a:"Candidate Notes tab, Screening call at the bottom. Paste the questions, read them off the numbered boxes on the call, then paste the transcript and the job description and copy it all out for the assessment.", act:{ label:"Open screening call", open:"scr" } },
-  { k:/gap|fit score|score.*(resume|candidate)|resume|proof point|bullet|match/, a:"Candidate Match tab. Paste the resume: the keyword match is instant, the five proof points are drafted from the resume, and the Fit score prompt now also lists the gaps and 10 to 15 screening questions.", act:{ label:"Open Candidate Match", view:"match" } },
+  { k:/gap|fit score|score.*(resume|candidate)|resume|proof point|bullet|match/, a:"Candidate Match tab. Paste the resume: the keyword match is instant, the five proof points are drafted from the resume, and the Fit score prompt gives keyword, hard requirements and niche scores, the gaps, and up to 15 screening questions (none under a 75% fit).", act:{ label:"Open Candidate Match", view:"match" } },
   { k:/boolean|search string|\brig\b|linkedin|sourc|keyword search/, a:"The RIG tab: Role, Industry, Geography, then the job description. Copy the prompt, paste the answer back, and Clean up puts it in house format.", act:{ label:"Open RIG", view:"boolean" } },
   { k:/candidate notes?|intake|notes for (the )?crm/, a:"Candidate Notes holds the intake questions for the candidate call. Copy notes puts the answers on your clipboard, questions in bold.", act:{ label:"Open Candidate Notes", view:"notes" } },
   { k:/post[- ]?interview|debrief|after (the )?interview|counter ?offer/, a:"Post Interview: Candidate Post Interview and Client Post Interview, one open at a time. Fill in the stage you're on; Copy notes takes only the boxes with answers.", act:{ label:"Open Post Interview", view:"post" } },
@@ -8097,10 +8194,10 @@ function answer(raw){
   }
   const hit = KB.find(x => x.k.test(q));
   if (hit) return { text:hit.a, acts:[hit.act] };
-  return { text:"That one's outside what I can see in here. I can hand it to ChatGPT with my personality and your numbers attached.", acts:[{ label:"Copy & open ChatGPT \u2197", fn:() => {
+  return { text:"That one's outside what I can see in here. I can hand it to Copilot with my personality and your numbers attached.", acts:[{ label:"Copy & open Copilot \u2197", fn:() => {
     const P2 = pipeline();
     const ctx = `My desk right now: ${P2.jobs.length} jobs (${P2.jobs.filter(j => j.status === "pulled").length} pulled), ${P2.mgrs.length} hiring managers, ${todayList(P2).filter(x => !x.done).length + tasksDue().length} things due today.${kpiRead().length ? " KPI read: " + kpiRead().join(" ") : ""}`;
-    copyText(`${persona()}\n\n${ctx}\n\nMy question: ${raw}`).then(ok => { toast(ok ? "Copied. Paste it in the new tab." : "Copy was blocked by this browser."); window.open("https://chatgpt.com/", "_blank", "noopener"); });
+    copyText(`${persona()}\n\n${ctx}\n\nMy question: ${raw}`).then(ok => { toast(ok ? "Copied. Paste it in the new tab." : "Copy was blocked by this browser."); window.open("https://copilot.microsoft.com/", "_blank", "noopener"); });
   } }] };
 }
 // A beat of thought, then her answer. make() may return a promise (reading the clipboard)
@@ -10134,9 +10231,9 @@ const DEMO_STEPS = [
       await typeInto("#s-agency", "Brightpath Talent"); pasteInto("#s-jd", DEMO_AD);
       await pause(1800); tourSpot("#s-test"); await pause(900); tourTap("#s-test");
     } },
-  { view:"spec", el:"#spec-transcript", say:"Job Spec: paste the hiring manager call and ChatGPT fills in what you missed.", bits:["TRANSCRIPT", "SPEED SPEC", "CHATGPT", "MONEY", "AUTHORITY", "NEED"],
+  { view:"spec", el:"#spec-transcript", say:"Job Spec: paste the hiring manager call and Copilot fills in what you missed.", bits:["TRANSCRIPT", "SPEED SPEC", "COPILOT", "MONEY", "AUTHORITY", "NEED"],
     act: async () => { if (NOTES.spec._open !== "speed") $('#spec-form [data-panel="speed"]')?.click(); await pause(500); pasteInto("#spec-transcript", DEMO_CALL); tourSpot("#spec-transcript"); } },
-  { view:"boolean", el:"#rig-jd", say:"RIG: role, industry, location and the job description, then one click to ChatGPT for a Boolean built around the niche within the niche.",
+  { view:"boolean", el:"#rig-jd", say:"RIG: role, industry, location and the job description, then one click to Copilot for a Boolean built around the niche within the niche.",
     bits:["BOOLEAN", "NICHE WITHIN THE NICHE", "QA MANAGER", "BIOTECH", "BOSTON, MA", "GMP", "CAPA", "VEEVA VAULT", "OR", "NOT"],
     act: async () => {
       await typeInto("#rig-role", "Senior Manager, Quality Assurance"); await typeInto("#rig-industry", "Biotech"); await typeInto("#rig-geo", "Boston, MA"); pasteInto("#rig-jd", DEMO_JD);
@@ -10203,7 +10300,7 @@ function demoStart(){
 }
 // Opened from the real app's sign-in: the demo covers it in a frame until it's closed
 function openDemo(){
-  if (VOICE.on && synth && UTTER){ try { synth.cancel(); synth.speak(new UTTER(" ")); } catch(_){} }
+  if (VOICE.on && synth && UTTER) unlockVoice();
   const f = document.createElement("iframe");
   f.className = "demo-frame"; f.title = "PIPER demo"; f.src = location.pathname + "?demo";
   f.allow = "microphone; clipboard-read; clipboard-write";
@@ -10236,7 +10333,7 @@ setVoice(VOICE.on);
 miPaste.value = IMPORT?.text || "";
 setMiOpen(store.get("md.mi.open", false));
 renderImport();
-scrQ.value = SCR.q; scrT.value = SCR.t; scrJd.value = SCR.jd;
+scrQ.value = SCR.q; scrT.value = SCR.t; scrJd.value = SCR.jd; scrCv.value = SCR.cv;
 setScrOpen(!!SCR.open); renderScreen();
 
 /* ---------- Boot ---------- */

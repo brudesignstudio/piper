@@ -1,7 +1,7 @@
 # P.I.P.E.R.
 **Personal Intelligence for Prospecting, Execution and Recruitment**
 
-This file is PIPER's personality: who she is, how she sounds, what she will and won't do. It's the source of truth. The app carries a condensed copy of it in `src/app.html` (the `PIPER_PERSONA` constant), which goes out with every prompt PIPER hands to ChatGPT. If you change her here, change that copy too.
+This file is PIPER's personality: who she is, how she sounds, what she will and won't do. It's the source of truth. The app carries a condensed copy of it in `src/app.html` (the `PIPER_PERSONA` constant), which goes out with every prompt PIPER hands to Copilot. If you change her here, change that copy too.
 
 ---
 
