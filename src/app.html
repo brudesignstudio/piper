@@ -1816,6 +1816,19 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
 .job-tools select.jt-status{width:auto;padding:7px 10px}
 .job-tools .jt-del.armed{color:#fff;background:#C62828;border-color:#C62828}
 #set-restore-go.armed{color:#fff;background:#C62828;border-color:#C62828}
+
+/* Add ticked jobs to Middleton Method: one row per job with its own Bullhorn and Terms boxes */
+.pick.mmb{width:min(640px,calc(100% - 32px));max-height:calc(100% - 48px);overflow-y:auto}
+.mmb-all{padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.mmb-list{list-style:none;margin:0;padding:0;display:grid}
+.mmb-list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mmb-list .n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.mmb-list .t b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmb-list .t span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmb-list label.check{margin:0;font-size:13px;white-space:nowrap}
+.mmb-list li.off .t{opacity:.55}
+body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:auto;max-width:none;margin:0;max-height:84vh;overflow:auto}
+@media (max-width:560px){.mmb-list li{grid-template-columns:34px minmax(0,1fr);}.mmb-list label.check{grid-column:2}}
 </style>
 
 <header class="top">
@@ -2330,6 +2343,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
             <div class="log-h">
               <h2>Saved entries</h2>
               <button class="btn" id="m-copy-all" disabled>Copy all for Excel</button>
+              <button type="button" class="btn ghost" id="m-reorder" disabled title="Give every entry its own number, in order">Reorder</button>
               <button type="button" class="btn ghost" id="m-del-all" disabled>Delete all</button>
             </div>
             <div id="m-log"></div>
@@ -2656,6 +2670,17 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
     </div>
   </form>
 </div>
+
+<dialog class="pick mmb" id="mmb" aria-labelledby="mmb-h">
+  <div class="pick-h">
+    <h2 id="mmb-h">Add to Middleton Method</h2>
+    <button type="button" class="btn ghost" id="mmb-close">Cancel</button>
+  </div>
+  <p class="pick-sub">Tick Bullhorn on each one you've checked. Only those get added; the rest stay ticked in Every Job for later.</p>
+  <div class="mmb-all"><label class="check"><input type="checkbox" id="mmb-all-bh"> Bullhorn checked on all of them</label></div>
+  <ul class="mmb-list" id="mmb-list"></ul>
+  <div class="row" style="margin-top:14px"><button type="button" class="btn primary" id="mmb-go" disabled>Add</button><span class="hint grow" id="mmb-note"></span></div>
+</dialog>
 
 <dialog class="pick set" id="set" aria-labelledby="set-h">
   <div class="pick-h">
@@ -3375,6 +3400,7 @@ function rowsToTSV(rows){
 function renderLog(){
   const host = $("#m-log");
   updateCopyState();
+  $("#m-reorder").disabled = copyableLog().length < 2;
   if (!LOG.length){ host.innerHTML = `<div class="log-empty">Nothing saved yet. Select <b>Save to log</b> to keep an entry here, then copy it into your sheet.</div>`; return; }
   const sorted = [...LOG].sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0));
   host.innerHTML = `<ul class="log-list">${sorted.map(x => {
@@ -6437,12 +6463,13 @@ let JOBSEL = new Set(), MERGE_UNDO = null, JM = null;
 function renderJobTools(){
   const n = JOBSEL.size, el = $("#d-job-tools");
   el.hidden = !n && !MERGE_UNDO;
-  el.innerHTML = (n ? `<b>${n} selected</b><label class="sr" for="jt-status">Change the status of the selected jobs</label><select id="jt-status" class="jt-status" data-jt-status><option value="">Change status to\u2026</option>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select><button type="button" class="btn primary" data-jt="merge"${n < 2 ? ` disabled title="Tick at least two"` : ""}>Merge selected</button><button type="button" class="btn ghost jt-del" data-jt="del">Delete selected</button><button type="button" class="btn ghost" data-jt="clear">Clear</button>` : "")
+  el.innerHTML = (n ? `<b>${n} selected</b><label class="sr" for="jt-status">Change the status of the selected jobs</label><select id="jt-status" class="jt-status" data-jt-status><option value="">Change status to\u2026</option>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select><button type="button" class="btn primary" data-jt="merge"${n < 2 ? ` disabled title="Tick at least two"` : ""}>Merge selected</button><button type="button" class="btn" data-jt="mm">Add to Middleton Method</button><button type="button" class="btn ghost jt-del" data-jt="del">Delete selected</button><button type="button" class="btn ghost" data-jt="clear">Clear</button>` : "")
     + (MERGE_UNDO ? `<span class="grow"></span><button type="button" class="undo" data-jt="undo">Undo the last ${MERGE_UNDO.what || "merge"}</button>` : "");
 }
 $("#d-job-tools").addEventListener("click", e => {
   const b = e.target.closest("[data-jt]"); if (!b) return;
   if (b.dataset.jt === "merge" && JOBSEL.size > 1) openMerge([...JOBSEL]);
+  if (b.dataset.jt === "mm" && JOBSEL.size) openMmBulk([...JOBSEL]);
   if (b.dataset.jt === "del" && JOBSEL.size){
     const n = JOBSEL.size;
     if (b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.classList.add("armed"); b.textContent = `Confirm: delete ${n} job${n === 1 ? "" : "s"}`; setTimeout(() => { if (b.isConnected && b.dataset.armed === "1"){ b.dataset.armed = ""; b.classList.remove("armed"); b.textContent = "Delete selected"; } }, 3500); return; }
@@ -10768,6 +10795,78 @@ $("#set-restore-ok").addEventListener("click", e => {
 
 applyLLM(); fillJobPicks();
 
+
+/* ---------- Ticked jobs in Every Job straight into Middleton Method ----------
+   A pop-up lists them with a Bullhorn box each (and Terms). Bullhorn is still required to save, so only the ones ticked go in.
+   A job already saved there is updated in place, keeping its number; new ones get the next numbers. */
+const mmb = $("#mmb");
+let MMB = [];
+function openMmBulk(keys){
+  const P = pipeline();
+  let n = Number(nextNum());
+  MMB = keys.map(k => P.byJob.get(k)).filter(Boolean).map(j => {
+    const saved = LOG.find(x => !isExampleEntry(x) && openKey(x.company, x.position, logOpening(x)) === openKey(j.company, j.position, j.opening));
+    return { key:j.key, label:jobLabel(j), company:j.company, position:j.position, saved, num:saved ? saved.num : String(n++), bullhorn:!!saved?.bullhorn, terms:!!(saved?.terms || j.terms) };
+  });
+  if (!MMB.length) return;
+  renderMmb();
+  if (DEMO) mmb.show(); else mmb.showModal();
+}
+function renderMmb(){
+  $("#mmb-list").innerHTML = MMB.map((r, i) => `<li class="${r.bullhorn ? "" : "off"}"><span class="n">#${esc(r.num)}</span><span class="t"><b>${esc(r.company || "Untitled company")}</b><span>${esc(r.position || "No position")}${r.saved ? " · already saved, will be updated" : ""}</span></span>
+    <label class="check"><input type="checkbox" data-mmb-bh="${i}"${r.bullhorn ? " checked" : ""}> Bullhorn</label><label class="check"><input type="checkbox" data-mmb-terms="${i}"${r.terms ? " checked" : ""}> Terms</label></li>`).join("");
+  const on = MMB.filter(r => r.bullhorn).length, all = $("#mmb-all-bh");
+  all.checked = on === MMB.length; all.indeterminate = on > 0 && on < MMB.length;
+  const go = $("#mmb-go"); go.disabled = !on;
+  go.textContent = on ? `Add ${on} to Middleton Method` : "Tick Bullhorn to add";
+  $("#mmb-note").textContent = on < MMB.length ? `${MMB.length - on} without Bullhorn will be left out` : "";
+}
+$("#mmb-list").addEventListener("change", e => {
+  const b = e.target.closest("[data-mmb-bh]"), t = e.target.closest("[data-mmb-terms]");
+  if (b) MMB[Number(b.dataset.mmbBh)].bullhorn = b.checked;
+  if (t) MMB[Number(t.dataset.mmbTerms)].terms = t.checked;
+  renderMmb();
+});
+$("#mmb-all-bh").addEventListener("change", e => { MMB.forEach(r => { r.bullhorn = e.target.checked; }); renderMmb(); });
+$("#mmb-close").addEventListener("click", () => mmb.close());
+mmb.addEventListener("click", e => { if (e.target === mmb) mmb.close(); });
+$("#mmb-go").addEventListener("click", () => {
+  const P = pipeline(), done = [];
+  for (const r of MMB.filter(x => x.bullhorn)){
+    const j = P.byJob.get(r.key); if (!j) continue;
+    const mgrs = jobContacts(j, P).map(m => ({ title:m.title || "", name:m.name || "", email:m.email || "", phone:m.phone || "" }));
+    const names = [...j.cands, ...j.sourced.filter(s => s.name && !s.notfit && !s.reject).map(s => s.name)].map(c => String(c).trim()).filter(c => c && !isPhoneName(c));
+    const was = r.saved && LOG.find(x => x.id === r.saved.id);
+    const rec = was ? structuredClone(was) : { id:"e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), num:r.num, company:j.company, position:j.position, link:j.link || "", managers:[], candidates:[], created:j.last || isoToday() };
+    rec.bullhorn = true; rec.terms = r.terms; if (!rec.link && j.link) rec.link = j.link;
+    mgrs.forEach(m => { const k = mgrKey(m, j.company); if (!rec.managers.some(x => mgrKey(x, j.company) === k)) rec.managers.push(m); });
+    if (!rec.managers.length) rec.managers = [blankMgr()];
+    rec.candidates = [...new Map([...(rec.candidates || []), ...names].map(c => [norm(c), c])).values()];
+    if (was) LOG[LOG.indexOf(was)] = rec; else LOG.push(rec);
+    done.push(rec); JOBSEL.delete(r.key);
+  }
+  if (!done.length) return;
+  saveLog(); renderLog(); renderImport(); mmb.close(); afterJobChange();
+  if (E.num == null || (!entryInProgress() && !E.id)){ E.num = nextNum(); saveE(); renderEntryForm(); }   // The blank form moves on to the next free number
+  const nums = done.map(x => "#" + x.num).join(", ");
+  toast(`Added to Middleton Method: ${nums}`);
+});
+
+/* ---------- Reorder: every saved entry gets its own number, in order ----------
+   Sorted by number; entries sharing a number keep the order they were saved in. Numbering starts at the lowest one there */
+$("#m-reorder").addEventListener("click", () => {
+  const list = copyableLog(), pos = new Map(LOG.map((x, i) => [x, i]));
+  if (list.length < 2) return;
+  list.sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0) || pos.get(a) - pos.get(b));
+  const start = Math.max(1, Math.min(...list.map(x => Number(x.num) || 1)));
+  let moved = 0;
+  list.forEach((x, i) => { const n = String(start + i); if (String(x.num) !== n){ x.num = n; moved++; } });
+  if (!moved){ toast("Already in order, every number is its own"); return; }
+  saveLog(); renderLog();
+  if (!E.id && !entryInProgress()){ E.num = nextNum(); saveE(); renderEntryForm(); }
+  else if (E.id){ const x = LOG.find(l => l.id === E.id); if (x){ E.num = x.num; saveE(); renderEntryForm(); } }
+  toast(`Renumbered ${moved} entr${moved === 1 ? "y" : "ies"}: now #${start} to #${start + list.length - 1}. Cmd+Z puts them back`);
+});
 /* =========================================================
    UNDO: Cmd+Z (Ctrl+Z) goes back a step, anywhere. Cmd+Shift+Z (or Cmd+Y) goes forward again.
    Every saved change is recorded with what it replaced, grouped into one step per click or burst of typing.
