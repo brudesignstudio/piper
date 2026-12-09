@@ -571,10 +571,10 @@ main > section[role="tabpanel"]:not(.home){min-height:100vh;min-height:100dvh}
 .job-table td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .job-table th.tp{white-space:normal;min-width:92px;line-height:1.25;vertical-align:bottom}
 .job-table select{padding:5px 8px;font-size:13px;width:auto}
-/* Status: Filled, Pulled by Coworker and Company Rejected are red, Closed Won is green, the same in every look, so these read at a glance */
-select.st-filled,select.st-coworker,select.st-rejected{background-color:#C62828 !important;border-color:#C62828 !important;color:#fff !important;font-weight:600}
+/* Status: Filled, Pulled by Coworker, Company Rejected and Closed Lost are red, Closed Won is green, the same in every look, so these read at a glance */
+select.st-filled,select.st-coworker,select.st-rejected,select.st-lost{background-color:#C62828 !important;border-color:#C62828 !important;color:#fff !important;font-weight:600}
 select.st-won{background-color:#15803D !important;border-color:#15803D !important;color:#fff !important;font-weight:600}
-select.st-filled option,select.st-coworker option,select.st-rejected option,select.st-won option{background:var(--surface);color:var(--ink);font-weight:400}
+select.st-filled option,select.st-coworker option,select.st-rejected option,select.st-won option,select.st-lost option{background:var(--surface);color:var(--ink);font-weight:400}
 .table-scroll{overflow-x:auto;position:relative}
 .dash-empty{border:1px dashed var(--line-strong);border-radius:8px;padding:14px;font-size:13px;color:var(--muted)}
 .ci-head,.ci-row{display:grid;grid-template-columns:72px 1.1fr 1.2fr 1.1fr 1.4fr 1.6fr 52px;gap:8px;align-items:start}
@@ -1021,7 +1021,7 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
    .fly is the way in, the button inside it does the hovering (side to side and up and down at different speeds, so each wanders its own path).
    They hold still under the pointer so they're easy to click. No blur on these: there's nothing behind them to frost, and it would repaint every frame. */
 .orbit{--k:.4;width:100%;max-width:520px}
-/* Small screens wrap three to a row; Post Interview moves ahead so the last row reads Post Interview, Dashboard, Middleton Method */
+/* Small screens wrap three to a row; Pipeline moves ahead so the last row reads Pipeline, Dashboard, Middleton Method */
 .fly:nth-child(7),.fly:nth-child(8){order:1}
 .fly{position:relative;display:block;width:calc((100% - 20px) / 3);height:66px;opacity:0;transform:translate(var(--fx),var(--fy)) scale(.7);transition:transform 1.1s cubic-bezier(.16,.84,.3,1),opacity .5s}
 .orbit.show .fly{opacity:1;transform:none}
@@ -1055,7 +1055,7 @@ input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:
   .fly:nth-child(5){--rx:var(--far);--ry:calc(var(--m) * .03)}
   .fly:nth-child(6){--rx:var(--near);--ry:calc(var(--m) * .46)}
   .fly:nth-child(7){left:50%;top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
-  /* The bottom row: Dashboard centred under her, Middleton Method and Post Interview the same distance either side */
+  /* The bottom row: Dashboard centred under her, Middleton Method and Pipeline the same distance either side */
   .fly:nth-child(8){left:calc(50% + var(--tw) + var(--row-gap));top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
   .fly:nth-child(9){left:calc(50% - var(--tw) - var(--row-gap));top:auto;bottom:0;margin:0 0 0 calc(var(--tw) / -2)}
 }
@@ -1839,6 +1839,60 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
 /* Pick a pulled job to load its description */
 .job-pick-f{margin-bottom:12px}
 .job-pick-f .hint{display:block;margin-top:4px}
+/* ---------- Pipeline: a board per job, one column per stage ---------- */
+#view-pipe .wrap{max-width:1720px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-bottom:12px}
+.pl-bar .field{margin:0;flex:1 1 300px;max-width:480px}
+.pl-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;flex:2 1 420px}
+.pl-add{display:flex;gap:8px;flex:1 1 300px;max-width:460px}
+.pl-add input{flex:1;min-width:0}
+.pl-src{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.pl-src .jr-chip{cursor:pointer;color:var(--ink);padding:4px 10px}
+.pl-src .jr-chip:hover{border-color:var(--accent)}
+.pl-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(212px,1fr);gap:12px;overflow-x:auto;padding:2px 2px 16px;align-items:start;margin-bottom:18px}
+.pl-board > .dash-empty{grid-column:1/-1}
+.pl-col{display:flex;flex-direction:column;min-height:300px;max-height:calc(100vh - 240px);background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+.pl-col.over{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),0 0 18px rgba(255,216,0,.18)}
+.pl-col-h{display:flex;align-items:center;gap:6px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.pl-col-h h3{flex:1;margin:0;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+.pl-n{font-family:var(--f-mono);color:var(--accent);letter-spacing:0}
+.pl-offer .pl-col-h h3{color:var(--accent)}
+.pl-won .pl-col-h h3,.pl-won .pl-n{color:#22C55E}
+.pl-nmf .pl-col-h h3,.pl-nmf .pl-n{color:#F87171}
+.pl-x{background:none;border:0;padding:0 4px;color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+.pl-x:hover{color:var(--not)}
+.pl-cards{flex:1;overflow-y:auto;padding:10px;display:grid;gap:8px;align-content:start}
+.pl-card{position:relative;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.35;cursor:grab;user-select:none;-webkit-user-select:none}
+.pl-card:hover,.pl-card:focus-visible{border-color:var(--accent);outline:none}
+.pl-card:active{cursor:grabbing}
+.pl-card.dragging{opacity:.35}
+.pl-card b{display:block;font-size:14px;padding-right:30px;overflow-wrap:anywhere}
+.pl-card .sub{display:block;margin-top:2px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.pl-card .age{position:absolute;top:9px;right:10px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.pl-card .when{display:inline-block;margin-top:7px;padding:2px 8px;border-radius:999px;font-size:11.5px;background:rgba(255,216,0,.12);color:var(--accent)}
+.pl-card .when.past{background:rgba(198,40,40,.2);color:#FF9A8F}
+.pl-empty{margin:0;padding:18px 8px;border:1px dashed var(--line);border-radius:10px;text-align:center;font-size:12px;color:var(--muted)}
+.pl-obj{max-width:780px}
+@media (max-width:700px){
+  .pl-board{grid-auto-columns:82vw;scroll-snap-type:x mandatory}
+  .pl-col{scroll-snap-align:start;max-height:none}
+}
+/* The candidate's record */
+.pick.jr.pr{width:min(860px,calc(100% - 32px))}
+.pr .pick-sub{margin-bottom:0}
+.pr-next{max-width:340px}
+.pr-hist{display:grid;gap:8px;margin-top:12px}
+.pr-hist .lbl{font-size:13px;font-weight:600}
+.pr-hist-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.pr-hist-row small{display:block;font-size:12px;color:var(--muted)}
+.pr-resume{min-height:140px;resize:vertical}
+.pr-fb-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pr-fb-h h3{margin:0;flex:1;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pr-notes{margin-top:4px}
+.pr-stage-h{grid-column:1/-1;margin:16px 0 -4px;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pr-stage-h:first-child{margin-top:4px}
+.pr-stage-h.now{color:var(--accent)}
+.pr-stage-h small{margin-left:8px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--muted)}
 
 /* Every Job: what to do with the ticked rows */
 .job-tools select.jt-status{width:auto;padding:7px 10px}
@@ -1874,7 +1928,7 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
       <button class="tab" role="tab" id="tab-notes" aria-controls="view-notes" aria-selected="false" data-view="notes">Candidate Notes</button>
       <button class="tab" role="tab" id="tab-source" aria-controls="view-source" aria-selected="false" data-view="source">Candidate Sourcing</button>
       <button class="tab" role="tab" id="tab-stalk" aria-controls="view-stalk" aria-selected="false" data-view="stalk">Ad Stalk</button>
-      <button class="tab" role="tab" id="tab-post" aria-controls="view-post" aria-selected="false" data-view="post">Post Interview</button>
+      <button class="tab" role="tab" id="tab-pipe" aria-controls="view-pipe" aria-selected="false" data-view="pipe">Pipeline</button>
     </nav>
     <button type="button" class="tab-arrow r" id="tab-r" tabindex="-1" aria-hidden="true" title="Scroll the menu right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
@@ -1896,7 +1950,7 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
         <span class="fly"><button type="button" data-go="source">Candidate Sourcing</button></span>
         <span class="fly"><button type="button" data-go="dashboard">Dashboard</button></span>
         <span class="fly"><button type="button" data-go="middleton">Middleton Method</button></span>
-        <span class="fly"><button type="button" data-go="post">Post Interview</button></span>
+        <span class="fly"><button type="button" data-go="pipe">Pipeline</button></span>
       </nav>
     </div>
     <div class="home-bar" id="hero-bar"><button type="button" class="btn ghost dash-down" id="dash-down">Back down &darr;</button></div>
@@ -1916,7 +1970,7 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
         <span class="fly"><button type="button" data-go="source">Candidate Sourcing</button></span>
         <span class="fly"><button type="button" data-go="dashboard">Dashboard</button></span>
         <span class="fly"><button type="button" data-go="middleton">Middleton Method</button></span>
-        <span class="fly"><button type="button" data-go="post">Post Interview</button></span>
+        <span class="fly"><button type="button" data-go="pipe">Pipeline</button></span>
       </nav>
     </div>
     <div class="home-bar">
@@ -2223,10 +2277,14 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
             </form>
             <div class="fit">
               <div class="step-h"><h3>Fit score</h3><small>Optional</small></div>
-              <p class="lede">Copies the resume and the job description as one prompt and opens Copilot, which gives three scores: keyword fit, hard requirements fit and niche fit. Then it names the biggest gaps between the resume and the job description and writes screening questions to close them: none under a 75% overall fit, 15 at 75&ndash;84%, 12 at 85&ndash;89%, 10 at 90&ndash;94%, 8 at 95&ndash;96% and 5 at 97% and up.</p>
+              <p class="lede">Both copy the resume and the job description as one prompt and open Copilot. <b>SPAM Check</b> gives just the three scores (keyword fit, hard requirements fit, niche fit) and why they're a fit. <b>Candidate Check</b> is the full fit score: the three scores, the overall fit, the gaps, then screening questions in a plain text code block you can copy with the numbers: none under a 75% overall fit, 15 at 75&ndash;84%, 12 at 85&ndash;89%, 10 at 90&ndash;94%, 8 at 95&ndash;96% and 5 at 97% and up.</p>
               <div class="row">
-                <a class="btn primary" id="x-fit-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copy &amp; score in Copilot &#x2197;</a>
-                <button type="button" class="btn ghost" id="x-fit-copy">Copy prompt only</button>
+                <a class="btn primary" id="x-spam-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">SPAM Check &#x2197;</a>
+                <a class="btn primary" id="x-fit-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Candidate Check &#x2197;</a>
+              </div>
+              <div class="row">
+                <button type="button" class="btn ghost" id="x-spam-copy">Copy SPAM prompt only</button>
+                <button type="button" class="btn ghost" id="x-fit-copy">Copy Candidate prompt only</button>
               </div>
               <div class="row"><button type="button" class="btn" id="x-to-screen">Paste the questions into the screening call &rarr;</button></div>
             </div>
@@ -2468,20 +2526,32 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
     </div>
   </section>
 
-  <!-- ============ POST INTERVIEW ============ -->
-  <section id="view-post" role="tabpanel" aria-labelledby="tab-post" hidden>
+  <!-- ============ PIPELINE ============ -->
+  <section id="view-pipe" role="tabpanel" aria-labelledby="tab-pipe" hidden>
     <div class="wrap">
       <div class="head">
         <div>
-          <h1>Post Interview</h1>
-          <p>Debrief the candidate or the client after each interview, then copy the answers into the CRM notes.</p>
+          <h1>Pipeline</h1>
+          <p>Everyone you've submitted, stage by stage. Pick a pulled job, then drag each candidate across as they interview. Click a candidate for their record and the feedback from every stage.</p>
         </div>
       </div>
-      <div class="bench single">
-        <div class="panel">
-          <details class="rules post-obj">
-            <summary>Objectives</summary>
-            <ul>
+      <div class="pl-bar">
+        <div class="field"><label for="pl-job">Pulled job</label><select id="pl-job"></select></div>
+        <div class="pl-tools" id="pl-tools" hidden>
+          <form class="pl-add" id="pl-add" autocomplete="off">
+            <label class="sr" for="pl-add-name">Candidate name</label>
+            <input type="text" id="pl-add-name" list="pl-names" placeholder="Candidate name">
+            <datalist id="pl-names"></datalist>
+            <button type="submit" class="btn primary">+ Add to Submitted</button>
+          </form>
+          <button type="button" class="btn" id="pl-stage-add" title="Adds another round between Second Round and Final, for this job only">+ Add interview stage</button>
+        </div>
+      </div>
+      <div class="pl-src" id="pl-src" hidden></div>
+      <div class="pl-board" id="pl-board"></div>
+      <details class="rules post-obj pl-obj">
+        <summary>Objectives</summary>
+        <ul>
               <li>Prepping is good, but the ability to adapt and follow a situation is more important.</li>
               <li>Things change: keep closing every time you speak with people, even if you've asked it 10 times.</li>
               <li>Always aim to gauge interest and assess risk.</li>
@@ -2491,15 +2561,7 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
               <li>Be conversational, not scripted.</li>
               <li>Always have the end goal in mind, but how you navigate situations will be different each time.</li>
             </ul>
-          </details>
-          <div class="notes-form" id="post-form"></div>
-          <div class="notes-foot row">
-            <button type="button" class="btn primary big" data-copy-notes="post">Copy notes</button>
-            <span class="grow"></span>
-            <button type="button" class="btn ghost" data-clear-notes="post">Clear notes</button>
-          </div>
-        </div>
-      </div>
+      </details>
     </div>
   </section>
 
@@ -2643,6 +2705,25 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
       <button type="submit" class="btn primary">Save</button>
     </div>
   </form>
+</dialog>
+<dialog class="pick jr pr" id="pr" aria-labelledby="pr-h">
+  <div class="pick-h">
+    <h2 id="pr-h">Candidate</h2>
+    <button type="button" class="btn ghost" id="pr-close">Close</button>
+  </div>
+  <p class="pick-sub" id="pr-sub"></p>
+  <div id="pr-body"></div>
+  <div class="jr-sec">
+    <div class="pr-fb-h"><h3>Interview feedback</h3><button type="button" class="btn ghost" id="pr-prev" aria-controls="pr-notes" hidden></button></div>
+    <p class="jr-meta" style="margin:0 0 4px">Each stage they reach adds its own questions, the candidate's side and the client's side. Only one section opens at a time.</p>
+    <div class="notes-form pr-notes" id="pr-notes"></div>
+  </div>
+  <div class="row jr-foot">
+    <button type="button" class="btn ghost" id="pr-del">Remove from pipeline</button>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="pr-copy" title="Copies the section that's open, or the last one you opened">Copy notes</button>
+    <button type="button" class="btn primary" id="pr-done">Done</button>
+  </div>
 </dialog>
 
 <dialog class="pick" id="jm" aria-labelledby="jm-h">
@@ -2858,6 +2939,16 @@ if (DEMO){
     { id:"demo1", job:acme, label:"", num:"1", need:true, name:"Riley Chen", phone:"(617) 555-0163", email:mail("Riley Chen"), good:true, notfit:false, resume:true, submitted:false, reject:false, notes:"11 years in biologics QA. Open to hybrid." },
     { id:"demo2", job:acme, label:"", num:"2", need:false, name:"Morgan Diaz", phone:"(781) 555-0129", email:mail("Morgan Diaz"), good:false, notfit:true, resume:false, submitted:false, reject:false, notes:"Device background, no GMP biologics." }
   ] });
+  // Pipeline: three people on Acme's board, one in each part of the process
+  const card = (id, name, stage, title, employer, location, salary, otherIv, rank, hist, notes = {}) => ({ id, name, stage, added:hist.submitted.in, since:hist[stage].in, title, employer, location, salary, otherIv, rank, resume:"", hist, notes, showPrev:false });
+  DEMO_MEM.set("md.pipejob", acme);
+  DEMO_MEM.set("md.pipe", { jobs:{ [acme]:{ extra:[], cards:[
+    card("demo1", "Sam Okafor", "submitted", "Senior QA Specialist", "Northbeam Therapeutics", "Quincy, MA", "$150k base", "", "", { submitted:{ in:back(1) } }),
+    card("demo2", "Riley Chen", "initial", "QA Manager", "Halcyon Bio", "Cambridge, MA", "$165k base plus bonus", "Vertex, second round", "1st of 2", { submitted:{ in:back(8) }, initial:{ in:back(3), iv:back(0) + "T09:00" } },
+      { initial_cirLike:"The biologics pipeline and the size of the team.", initial_kirLike:"Eleven years of biologics QA, hosted two FDA inspections." }),
+    card("demo3", "Avery Brooks", "final", "Associate Director, Quality", "Corbel Biologics", "Boston, MA", "$185k base", "None", "Top choice", { submitted:{ in:back(21) }, initial:{ in:back(17), done:back(14) }, second:{ in:back(14), done:back(8) }, final:{ in:back(8), iv:back(-2) + "T10:30" } },
+      { initial_cidGo:"Went well. Liked Pat and the team.", initial_kidGo:"Strong on CAPA. Wants her back for the panel.", second_cmdGo:"Panel went well, a bit long." })
+  ] } } });
 }
 let toastTimer;
 function toast(msg){
@@ -2868,7 +2959,7 @@ function toast(msg){
 }
 
 /* ---------------- Tabs ---------------- */
-const VIEWS = ["home", "dashboard", "middleton", "boolean", "match", "notes", "spec", "source", "stalk", "post"];
+const VIEWS = ["home", "dashboard", "middleton", "boolean", "match", "notes", "spec", "source", "stalk", "pipe"];
 // Mic and voice: in the header on every page, in the bar under her at home or when scrolled up to her
 function placeCtl(){
   const ctl = $(".hud-ctl"), host = CUR_VIEW === "home" ? $("#view-home .home-bar") : document.body.classList.contains("hero-up") ? $("#hero-bar") : $(".top .wrap");
@@ -2892,6 +2983,7 @@ function showView(name){
   if (name === "dashboard") renderDash();
   if (name === "middleton"){ prefillPositionFromRig(); renderImport(); }
   if (name === "source") soRender();
+  if (name === "pipe") plRender();
   if (name !== "home") store.set("md.view", name);
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
@@ -4160,14 +4252,20 @@ Then screening call questions to fill in those gaps. How many depends on the ove
 - 90 to 94%: 10 questions
 - 95 to 96%: 8 questions
 - 97% and up: 5 questions
-Give exactly that many, as one plain numbered list, with no headings, sections or bold.`;
-function fitPrompt(){
+Give exactly that many, as one plain numbered list ("1. ", "2. " and so on), with no headings, sections or bold. Always put the whole numbered list inside one plain text code block (start it with \`\`\`text on its own line and end it with \`\`\` on its own line) so it can be copied with the numbers. Nothing else goes in the code block.`;
+// SPAM Check: the same three scores and why they're a fit, nothing more (no gaps, no questions)
+const SPAM_RULES = `You are an experienced recruiter in this industry. Score how well this candidate fits this job with three separate scores, each from 0 to 100%. Use what you know about the industry and how these roles are really hired.
+1. Keyword fit: how many of the job description's key skills, tools, credentials and terms show up on the resume, counting clear equivalents, not just exact matches.
+2. Hard requirements fit: only the must-haves (required degree, years of experience, licenses or certifications, required experience, location or work authorization). Weigh what's met, partly met and missing.
+3. Niche fit: how deep the candidate is in the exact niche within the niche this role lives in (for example pVAD within structural heart, not just structural heart): the same products, therapies, technologies, procedures, customers and competitors.
+Reply with the three scores, one per line, as "Keyword fit: X%", "Hard requirements fit: X%" and "Niche fit: X%", each followed by a one-line reason. Then 3 short reasons why they're a fit for this job. Nothing else: no gaps, no screening questions.`;
+function fitPrompt(kind){
   const resume = M.strip !== false ? scrubResume(M.resume, M.name) : M.resume;
   const jd = onceOnly(jdEl.value), about = onceOnly(B.about, jd), jdKey = lineKey(jd);
   // Role, industry and location only go in when the JD doesn't already say them
   const ctx = [["Role", B.role], ["Industry", B.industry], ["Geography", B.geo]]
     .filter(([, v]) => String(v || "").trim() && !jdKey.includes(lineKey(v))).map(([k, v]) => `${k}: ${v.trim()}`).join("\n");
-  return `${FIT_RULES}
+  return `${kind === "spam" ? SPAM_RULES : FIT_RULES}
 ${ctx ? `\n${ctx}\n` : ""}${about ? `
 ABOUT THE COMPANY
 """
@@ -4184,13 +4282,15 @@ RESUME
 ${onceOnly(resume).slice(0, 16000)}
 """`;
 }
-$("#x-fit-open").addEventListener("click", e => {
-  if (!bulletPromptReady()){ e.preventDefault(); return; }
-  copyText(fitPrompt()).then(ok => toast(ok ? "Prompt copied. Paste it in the new tab." : "Copy was blocked. Use Copy prompt only, then paste."));
-});
-$("#x-fit-copy").addEventListener("click", async () => {
-  if (!bulletPromptReady()) return;
-  toast(await copyText(fitPrompt()) ? "Prompt copied" : "Copy was blocked by this browser.");
+[["spam", "SPAM"], ["fit", "Candidate"]].forEach(([k, name]) => {
+  $(`#x-${k}-open`).addEventListener("click", e => {
+    if (!bulletPromptReady()){ e.preventDefault(); return; }
+    copyText(fitPrompt(k)).then(ok => toast(ok ? `${name} Check prompt copied. Paste it in the new tab.` : `Copy was blocked. Use Copy ${name} prompt only, then paste.`));
+  });
+  $(`#x-${k}-copy`).addEventListener("click", async () => {
+    if (!bulletPromptReady()) return;
+    toast(await copyText(fitPrompt(k)) ? `${name} Check prompt copied` : "Copy was blocked by this browser.");
+  });
 });
 
 function parseBullets(raw){
@@ -4383,170 +4483,9 @@ const NOTE_PAGES = {
     { id:"transcript", q:"Call transcript", type:"long", bare:true, copy:false, ph:"Paste the hiring manager call transcript here" }
   ]}
 };
-NOTE_PAGES.post = { key:"md.post", host:"#post-form", fields:[
-  // Two hideable panels, only one open at a time; Copy notes takes the panel in use and only the boxes with answers
-    { type:"panel", id:"cand", q:"Candidate Post Interview" },
-    { id:"cDate", q:"Interview date", type:"short", input:"date" },
-    { id:"cCompany", q:"Company name", type:"short" },
-    { id:"cPosition", q:"Open position", type:"short" },
-
-    { type:"section", q:"Initial Interview Request" },
-    { id:"cirThink", q:"What do they think about the company now that they've had time to do more research/reflect?", type:"medium" },
-    { id:"cirMotive", q:"How does this role match with their motivation (salary, product/project, career growth, etc.)?", type:"medium" },
-    { id:"cirLike", q:"What do they like about the role/company?", type:"medium" },
-    { id:"cirConcern", q:"What concerns do they have about the role/company?", type:"medium" },
-    { id:"cirAsk", q:"What questions do they have for you/the hiring manager?", type:"medium", wide:true },
-    { id:"cirOther", q:"What other interviews do they have?", type:"group", group:{ id:"cirIv", label:"Interview", add:"+ Add another interview", fields:[
-      { id:"where", q:"What company?", type:"short" },
-      { id:"stage", q:"What stage?", type:"short" },
-      { id:"feel", q:"How do they feel about this company compared to it?", type:"short" }
-    ]}},
-    { type:"sub", q:"Discuss counteroffers" },
-    { id:"cirCounter", q:"Would their current company counter them if they leave?", type:"medium" },
-    { id:"cirReact", q:"How would they react? What can they offer to make your candidate stay?", type:"medium" },
-    { type:"sub", q:"Reconfirm" },
-    { id:"cirSalary", q:"Desired salary", type:"short" },
-    { id:"cirCommute", q:"Acceptable commute / work schedule (on-site/remote/hybrid)", type:"short" },
-
-    { type:"section", q:"Initial Interview Debrief" },
-    { id:"cidGo", q:"How did the interview go?", type:"medium" },
-    { id:"cidDiscuss", q:"What did they discuss?", type:"medium" },
-    { id:"cidTeam", q:"What were their thoughts on the team/individual they met?", type:"medium" },
-    { id:"cidRole", q:"What are their thoughts on the role/company now that they know a little more?", type:"medium" },
-    { id:"cidConcern", q:"What concerns do they have?", type:"medium" },
-    { id:"cidAsk", q:"Any questions that they didn't get to answer that they'd like you to ask the client?", type:"medium" },
-    { id:"cidLeft", q:"How was it left?", type:"medium" },
-    { id:"cidCounter", q:"If they left their current company, would they get countered?", type:"medium" },
-    { id:"cidReact", q:"How would they react?", type:"medium", wide:true },
-    { type:"script", q:"Tip", text:"Bring up other interviews previously discussed." },
-    { id:"cidStage", q:"What stage are they at with each interview?", type:"medium" },
-    { id:"cidNext", q:"When is the next step?", type:"medium" },
-    { id:"cidOther", q:"What other interviews do they have?", type:"medium" },
-    { id:"cidCompare", q:"How does this interview compare to their other interview(s)?", type:"medium" },
-
-    { type:"section", q:"Middle Interview Debrief" },
-    { id:"cmdGo", q:"How did the interview go?", type:"medium" },
-    { id:"cmdDiscuss", q:"What did they discuss?", type:"medium" },
-    { id:"cmdTeam", q:"What were their thoughts on the team/individual they met?", type:"medium" },
-    { id:"cmdRole", q:"What are their thoughts on the role/company now that they know a little more?", type:"medium" },
-    { id:"cmdConcern", q:"What concerns do they have?", type:"medium" },
-    { id:"cmdAsk", q:"Any questions that they didn't get to answer that they'd like you to ask the client?", type:"medium" },
-    { id:"cmdLeft", q:"How was it left?", type:"medium" },
-    { id:"cmdFamily", q:"Is their family/decision maker still ok with them changing jobs?", type:"medium" },
-    { type:"script", q:"Tip", text:"Bring up counteroffers again." },
-    { id:"cmdCounter", q:"If they leave their current company, would they get a counter?", type:"medium" },
-    { id:"cmdReact", q:"How would they react to a counter?", type:"medium" },
-    { id:"cmdStay", q:"What could their current company do to make them stay?", type:"medium", wide:true },
-    { type:"script", q:"Tip", text:"Discuss why it's a bad idea to accept counteroffers, and revisit the candidate's motivations to keep them engaged with the interview process. Then bring up other interviews previously discussed." },
-    { id:"cmdStage", q:"What stage are they at with each interview?", type:"medium" },
-    { id:"cmdNext", q:"When is the next step?", type:"medium" },
-    { id:"cmdOther", q:"What other interviews do they have?", type:"medium" },
-    { id:"cmdRank", q:"How do the other interviews compare to this interview (have them rank opportunities)?", type:"medium" },
-    { id:"cmdWhy", q:"Why that ranking?", type:"medium", wide:true },
-    { type:"sub", q:"If it's an on-site interview" },
-    { id:"cmdCommute", q:"How was the commute? Could they see themself doing it every day, during rush hour?", type:"medium", hint:"Check Google Maps for rush hour." },
-    { id:"cmdFacility", q:"What did they think of the facilities?", type:"medium" },
-    { id:"cmdOthers", q:"Others to discuss", type:"medium", wide:true },
-    { type:"sub", q:"Wrapping up" },
-    { id:"cmdRefs", q:"References", type:"medium" },
-    { id:"cmdStart", q:"Tentative start date", type:"medium" },
-
-    { type:"section", q:"Final Interview Debrief" },
-    { id:"cfdComp", q:"Confirm desired compensation", type:"parts", parts:["Base salary", "Bonus", "Sign-on bonus", "Equity"] },
-    { id:"cfdOther", q:"Other compensation", type:"parts", parts:["401k matching %", "Education contributions/reimbursements", "Gas allowance/gas card", "Vehicle allowance/company vehicle", "Per diem (traveling roles)", "Other"] },
-    { type:"sub", q:"Location" },
-    { id:"cfdCommute", q:"Commute (current vs new)", type:"medium" },
-    { id:"cfdSched", q:"Thoughts on work schedule (on-site/remote/hybrid)", type:"medium" },
-    { type:"sub", q:"Personal situation" },
-    { id:"cfdFamily", q:"How does the candidate's family/decision makers feel about them changing jobs?", type:"medium", wide:true },
-    { type:"sub", q:"Interest in the opportunity" },
-    { id:"cfdCompany", q:"Feeling about the company itself", type:"medium" },
-    { id:"cfdManager", q:"Feeling about the manager the candidate would report to", type:"medium" },
-    { id:"cfdTeam", q:"Feeling about teammates/coworkers they've met", type:"medium" },
-    { id:"cfdScope", q:"Feeling about scope of work (desire and ability)", type:"medium" },
-    { id:"cfdIndustry", q:"Thoughts on industry/project/product", type:"medium" },
-    { id:"cfdSee", q:"\u201cCan you see yourself working there?\u201d", type:"medium" },
-    { type:"sub", q:"Setting the scene" },
-    { id:"cfdStart", q:"Possible start date", type:"short" },
-    { id:"cfdNotice", q:"Notice period", type:"short" },
-    { id:"cfdBlock", q:"Anything that could prevent that start date (vacation, bonus/equity, finish project, etc.)?", type:"medium", wide:true },
-    { type:"sub", q:"Counteroffer" },
-    { id:"cfdLikely", q:"Likelihood to get a counteroffer", type:"medium" },
-    { id:"cfdReact", q:"Reaction if they get one", type:"medium" },
-    { id:"cfdStay", q:"What could their current company offer to make them stay?", type:"medium", wide:true },
-    { type:"script", q:"Tip", text:"Re-cover their motivation for leaving and why taking counters is a bad idea." },
-    { type:"sub", q:"Other interviews" },
-    { id:"cfdWhere", q:"What company are they with?", type:"medium" },
-    { id:"cfdStage", q:"What stage are they?", type:"medium" },
-    { id:"cfdRank", q:"How do they rank/compare opportunities?", type:"medium" },
-    { id:"cfdCancel", q:"What could the client offer to make them cancel other interviews?", type:"medium" },
-    { type:"sub", q:"Visa sponsorship" },
-    { id:"cfdVisa", q:"If the candidate requires sponsorship/transfer, have you facilitated conversations with your candidate and client so they both know exactly what they'll need to do for the visa to get sponsored/transferred?", type:"pick", options:["Yes", "No", "Not needed"], detail:{ when:"Yes", label:"Details" } },
-
-    { type:"section", q:"Notes" },
-    { id:"cNotes", q:"Notes", type:"long", bare:true },
-
-    { type:"panel", id:"client", q:"Client Post Interview" },
-    { id:"kDate", q:"Interview date", type:"short", input:"date" },
-    { id:"kCompany", q:"Company name", type:"short" },
-    { id:"kPosition", q:"Open position", type:"short" },
-
-    { type:"section", q:"Initial Interview Request" },
-    { id:"kirLike", q:"What do they like about the submitted candidate's background?", type:"medium" },
-    { id:"kirConcern", q:"What are their concerns with their background?", type:"medium" },
-    { id:"kirAssess", q:"What will they be assessing during this stage? (technical, cultural, screening, etc.)", type:"medium" },
-    { id:"kirLook", q:"What will they be looking for that will make them want to move them towards the next stage?", type:"medium" },
-    { id:"kirCount", q:"How many other people are in the process for this role?", type:"short" },
-    { id:"kirStage", q:"What stage?", type:"short" },
-    { id:"kirFrom", q:"From agencies or internal sources?", type:"short" },
-    { id:"kirCompare", q:"Initial thoughts, but how does your candidate compare to the others in the process?", type:"medium", wide:true },
-
-    { type:"section", q:"Initial Interview Debrief" },
-    { id:"kidGo", q:"How did the interview go?", type:"medium" },
-    { id:"kidDiscuss", q:"What did they discuss?", type:"medium" },
-    { id:"kidWell", q:"What went well?", type:"medium" },
-    { id:"kidConcern", q:"What concerns do they have?", type:"medium" },
-    { id:"kidCount", q:"How many other people are in the pipeline?", type:"short" },
-    { id:"kidStage", q:"What stage?", type:"short" },
-    { id:"kidFrom", q:"Are the other options from agencies or internal?", type:"short" },
-    { id:"kidHow", q:"How do they compare?", type:"short" },
-    { id:"kidCompare", q:"How does this candidate compare to the other ones in the process/that they've spoken with?", type:"medium", wide:true },
-    { id:"kidLeft", q:"How was it left?", type:"medium" },
-    { id:"kidNext", q:"What's the next step?", type:"medium" },
-    { id:"kidFit", q:"Is the candidate a good cultural fit for their company?", type:"medium", wide:true },
-
-    { type:"section", q:"Middle Interview Debrief" },
-    { id:"kmdGo", q:"How did the interview go?", type:"medium" },
-    { id:"kmdDiscuss", q:"What did they discuss?", type:"medium" },
-    { id:"kmdWell", q:"What went well?", type:"medium" },
-    { id:"kmdConcern", q:"What concerns do they have?", type:"medium" },
-    { id:"kmdCount", q:"How many other people are in the pipeline?", type:"short" },
-    { id:"kmdStage", q:"What stage?", type:"short" },
-    { id:"kmdFrom", q:"Are the other options from agencies or internal?", type:"short" },
-    { id:"kmdCompare", q:"How does this candidate compare to the other ones in the process/that they've spoken with?", type:"short" },
-    { id:"kmdLeft", q:"How was it left?", type:"medium" },
-    { id:"kmdNext", q:"What's the next step?", type:"medium" },
-    { id:"kmdSalary", q:"Are they still comfortable with the submitted salary for the candidate?", type:"medium" },
-    { id:"kmdFit", q:"Could they see the candidate fitting into their team?", type:"medium" },
-
-    { type:"section", q:"Final Interview Debrief" },
-    { id:"kfdGo", q:"How did the interview go?", type:"medium" },
-    { id:"kfdDiscuss", q:"What did you discuss?", type:"medium" },
-    { id:"kfdLike", q:"What did you like about them?", type:"medium" },
-    { id:"kfdOthers", q:"What other candidates do they have in the pipeline?", type:"medium" },
-    { id:"kfdCompare", q:"How does your candidate compare to the others they've seen?", type:"medium" },
-    { id:"kfdFit", q:"Could the client see the candidate fitting into their team/company?", type:"medium" },
-    { id:"kfdOffer", q:"Will they be offering your candidate?", type:"short" },
-    { id:"kfdStart", q:"When would they want the candidate to start?", type:"short" },
-    { id:"kfdComp", q:"If they do progress to an offer, what level of compensation do they see the candidate at?", type:"parts", parts:["Base", "Annual bonus", "Sign-on bonus", "Equity"] },
-
-    { type:"section", q:"Notes" },
-    { id:"kNotes", q:"Notes", type:"long", bare:true },
-    { type:"endpanel" }
-]};
 const NOTES = {};
 for (const k in NOTE_PAGES) NOTES[k] = store.get(NOTE_PAGES[k].key, {});
-const saveNotes = k => store.set(NOTE_PAGES[k].key, NOTES[k]);
+const saveNotes = k => NOTE_PAGES[k].save ? NOTE_PAGES[k].save() : store.set(NOTE_PAGES[k].key, NOTES[k]);   // Pipeline records save with the board
 const blankRow = g => Object.fromEntries(g.fields.map(gf => [gf.id, gf.type === "checks" ? [] : ""]));
 const isWide = f => f.wide || f.type === "long" || f.type === "yesno" || f.type === "group" || f.type === "parts" || f.type === "section" || f.type === "script" || f.type === "sub";
 const partKey = (f, p) => `${f.id}_${p.toLowerCase().replace(/[^a-z0-9/-]+/g, "-")}`;
@@ -4587,6 +4526,7 @@ function renderNotes(page){
         <span class="spec-name">${esc(f.q)}</span>${n ? `<span class="spec-count">${n} answered</span>` : ""}<span class="spec-chev" aria-hidden="true"></span></button>
         <div class="notes-form spec-body" id="${page}-panel-${f.id}"${open ? "" : " hidden"}>`;
     }
+    if (f.type === "html") return f.html;   // a heading of the page's own, between panels
     if (f.type === "section") return `<div class="notes-sec"><h2>${esc(f.q)}</h2></div>`;
     if (f.type === "script") return `<div class="field full"><p class="spec-script">${esc(f.text)}</p></div>`;
     if (f.type === "sub") return `<h3 class="notes-sub">${esc(f.q)}</h3>`;
@@ -4650,7 +4590,7 @@ function fieldAt(page, path){
   if (parts.length === 1) return fields.find(x => x.id === path);
   return fields.find(x => x.group?.id === parts[0])?.group.fields.find(x => x.id === parts[2]);
 }
-Object.keys(NOTE_PAGES).forEach(page => {
+function wireNotes(page){
   const host = $(NOTE_PAGES[page].host);
   host.addEventListener("input", e => {
     const el = e.target.closest("[data-path]"); if (!el || el.type === "checkbox" || el.tagName === "SELECT") return;
@@ -4699,7 +4639,8 @@ Object.keys(NOTE_PAGES).forEach(page => {
     }
     if (rm){ N[rm.dataset.rmGroup].splice(Number(rm.dataset.gi), 1); saveNotes(page); renderNotes(page); }
   });
-});
+}
+Object.keys(NOTE_PAGES).forEach(wireNotes);
 
 function noteValue(f, v){ return Array.isArray(v) ? v.join(", ") : String(v ?? "").trim(); }
 /* The answered questions as blocks of lines. A line is { q, v } (question and answer)
@@ -5562,8 +5503,8 @@ function scrollToPage(smooth){
   const top = sec.getBoundingClientRect().top + window.scrollY - $(".top").offsetHeight;
   window.scrollTo({ top:Math.max(0, top), behavior:smooth && !REDUCED ? "smooth" : "auto" });
 }
-const VIEW_NAME = { dashboard:"Dashboard", middleton:"Middleton Method", boolean:"RIG", match:"Candidate Match", notes:"Candidate Notes", spec:"Job Spec", source:"Candidate Sourcing", stalk:"Ad Stalk", post:"Post Interview" };
-const HERO_ORDER = ["stalk", "boolean", "spec", "match", "notes", "source", "dashboard", "middleton", "post"];   // three on the left, three on the right, the last three are the bottom row
+const VIEW_NAME = { dashboard:"Dashboard", middleton:"Middleton Method", boolean:"RIG", match:"Candidate Match", notes:"Candidate Notes", spec:"Job Spec", source:"Candidate Sourcing", stalk:"Ad Stalk", pipe:"Pipeline" };
+const HERO_ORDER = ["stalk", "boolean", "spec", "match", "notes", "source", "dashboard", "middleton", "pipe"];   // three on the left, three on the right, the last three are the bottom row
 function setHero(name){
   // The page you're on sits in the bottom middle, under her; Dashboard takes its usual spot
   const nav = $("#dash-hero .orbit");
@@ -5662,8 +5603,8 @@ const dd = n => n == null ? "\u2014" : n + "d";
 const jobKey = (c, p) => norm(c) + "|" + norm(p);
 const mgrKey = (m, company) => m.email && /@/.test(m.email) ? norm(m.email) : "n:" + norm(m.name || m.title || m.phone) + "@" + norm(company);
 const FOLLOW_UP_DAYS = 3;
-const STATUS = { pursuing:"Trying to pull", pulled:"Pulled", coworker:"Pulled by Coworker", rejected:"Company Rejected", won:"Closed Won", filled:"Filled / unavailable", bigwheel:"No job ATM / Big Wheel" };
-const isClosed = s => s === "filled" || s === "won";
+const STATUS = { pursuing:"Trying to pull", pulled:"Pulled", coworker:"Pulled by Coworker", rejected:"Company Rejected", won:"Closed Won", lost:"Closed Lost", filled:"Filled / unavailable", bigwheel:"No job ATM / Big Wheel" };
+const isClosed = s => s === "filled" || s === "won" || s === "lost";   // Closed Lost: pulled, but filled by a candidate you didn't introduce
 const notLive = s => isClosed(s) || s === "bigwheel" || s === "coworker" || s === "rejected";   // Nothing for you to pull right now (a coworker has it, or the company said no), so no follow-ups or age on these
 
 /* Two ways of writing the same job come out the same here: "Acme, Inc." is "ACME" and "Sr. Mgr, Quality" is "Quality Senior Manager" */
@@ -5789,7 +5730,7 @@ function pipeline(){
     const lk = openKey(j.company, j.position, opening), held = loose.get(lk);
     if (held && held !== k){ alias.set(k, held); k = held; } else loose.set(lk, k);
     let r = jobs.get(k);
-    if (!r){ r = { key:k, opening, company:String(j.company || "").trim(), position:String(j.position || "").trim(), link:"", terms:false, notes:e?.notes || "", about:e?.about || "", jd:e?.jd || "", mgrs:new Set(), rawM:new Map(), cands:new Set(), dates:new Set(), src:new Set(), sourced:[] }; jobs.set(k, r); }
+    if (!r){ r = { key:k, opening, company:String(j.company || "").trim(), position:String(j.position || "").trim(), link:"", terms:false, notes:e?.notes || "", about:e?.about || "", jd:e?.jd || "", city:e?.city || "", mgrs:new Set(), rawM:new Map(), cands:new Set(), dates:new Set(), src:new Set(), sourced:[] }; jobs.set(k, r); }
     r.src.add(src);
     if (!r.locked){ if (!r.link && j.link) r.link = j.link; if (j.terms) r.terms = true; }
     if (own) r.locked = true;
@@ -6057,7 +5998,7 @@ function renderDash(){
   $("#dash-say").textContent = `${fn ? fn + ", " : ""}${due ? `${due} thing${due === 1 ? "" : "s"} on today's list. ${due === 1 ? "It's" : "They're"} just below.` : "nothing's due today. Where to next?"}`;
   const tiles = [
     { n:P.jobs.length, l:"Jobs tried to pull", v:"all", hi:true }, { n:by("pursuing"), l:"Still trying to pull", v:"pursuing" }, { n:by("pulled"), l:"Pulled", v:"pulled" }, ...(by("coworker") ? [{ n:by("coworker"), l:"Pulled by Coworker", v:"coworker" }] : []), ...(by("rejected") ? [{ n:by("rejected"), l:"Company Rejected", v:"rejected" }] : []),
-    ...(by("won") ? [{ n:by("won"), l:"Closed Won", v:"won" }] : []), { n:by("filled"), l:"Filled / unavailable", v:"filled" }, ...(by("bigwheel") ? [{ n:by("bigwheel"), l:"Big Wheel", v:"bigwheel" }] : []), { n:P.mgrs.length, l:"Hiring managers", v:"mgrs" }, { n:P.cands.length, l:"Candidates in play", v:"cands" }
+    ...(by("won") ? [{ n:by("won"), l:"Closed Won", v:"won" }] : []), ...(by("lost") ? [{ n:by("lost"), l:"Closed Lost", v:"lost" }] : []), { n:by("filled"), l:"Filled / unavailable", v:"filled" }, ...(by("bigwheel") ? [{ n:by("bigwheel"), l:"Big Wheel", v:"bigwheel" }] : []), { n:P.mgrs.length, l:"Hiring managers", v:"mgrs" }, { n:P.cands.length, l:"Candidates in play", v:"cands" }
   ];
   $("#d-tiles").innerHTML = tiles.map(t => `<button type="button" class="tile${t.hi ? " hi" : ""}${t.v !== "all" && t.v === JOBVIEW ? " on" : ""}" data-tile="${t.v}" aria-label="${t.n} ${esc(t.l)}. Jump to the list" title="Jump to the list"><b>${t.n}</b><span>${esc(t.l)}</span></button>`).join("");
 
@@ -6448,7 +6389,7 @@ function renderCandView(P, q, host){
 function renderJobs(P){
   const host = $("#d-jobs"), q = norm($("#d-job-q").value), people = JOBVIEW === "mgrs" || JOBVIEW === "cands";
   const count = s => P.jobs.filter(j => j.status === s).length;
-  const views = [{ v:"all", l:"All jobs", n:P.jobs.length }, { v:"pursuing", l:"Still trying to pull", n:count("pursuing") }, { v:"pulled", l:"Pulled", n:count("pulled") }, { v:"coworker", l:"Pulled by Coworker", n:count("coworker") }, { v:"rejected", l:"Company Rejected", n:count("rejected") }, { v:"won", l:"Closed Won", n:count("won") }, { v:"filled", l:"Filled / unavailable", n:count("filled") }, { v:"bigwheel", l:"Big Wheel", n:count("bigwheel") }, { v:"mgrs", l:"Hiring managers", n:P.mgrs.length }, { v:"cands", l:"Candidates in play", n:P.cands.length }];
+  const views = [{ v:"all", l:"All jobs", n:P.jobs.length }, { v:"pursuing", l:"Still trying to pull", n:count("pursuing") }, { v:"pulled", l:"Pulled", n:count("pulled") }, { v:"coworker", l:"Pulled by Coworker", n:count("coworker") }, { v:"rejected", l:"Company Rejected", n:count("rejected") }, { v:"won", l:"Closed Won", n:count("won") }, { v:"lost", l:"Closed Lost", n:count("lost") }, { v:"filled", l:"Filled / unavailable", n:count("filled") }, { v:"bigwheel", l:"Big Wheel", n:count("bigwheel") }, { v:"mgrs", l:"Hiring managers", n:P.mgrs.length }, { v:"cands", l:"Candidates in play", n:P.cands.length }];
   $("#d-job-views").innerHTML = views.filter(x => x.n || x.v === JOBVIEW || x.v === "all").map(x => `<button type="button" class="job-view" data-job-view="${x.v}" aria-pressed="${x.v === JOBVIEW}">${esc(x.l)}<b>${x.n}</b></button>`).join("");
   $("#d-jobs-h").textContent = JOBVIEW === "mgrs" ? "Hiring managers" : JOBVIEW === "cands" ? "Candidates in play" : "Every job";
   $("#d-jobs-note").textContent = people ? "Click a row to open the job" : "Click a job to view or edit it. Tick jobs to change their status, delete them or merge them";
@@ -6561,11 +6502,11 @@ function mergeInto(keys, keepKey){
   const was = list.map(j => JOBEDIT[j.key] || {});
   JOBEDIT[keep.key] = {
     ...(keep.opening > 1 ? { opening:keep.opening } : {}), company:keep.company, position:keep.position, link:keep.link || others.find(j => j.link)?.link || "", terms:list.some(j => j.terms),
-    notes:union(list.map(j => j.notes)).join("\n"), about:keep.about || others.find(j => j.about)?.about || "", jd:keep.jd || others.find(j => j.jd)?.jd || "", dates:union(list.map(j => [...j.dates])).sort(), candidates:[...names.values()], managers:[...mgrs.values()],
+    notes:union(list.map(j => j.notes)).join("\n"), about:keep.about || others.find(j => j.about)?.about || "", city:keep.city || others.find(j => j.city)?.city || "", jd:keep.jd || others.find(j => j.jd)?.jd || "", dates:union(list.map(j => [...j.dates])).sort(), candidates:[...names.values()], managers:[...mgrs.values()],
     gone:union(was.map(e => e.gone)), goneC:union(was.map(e => e.goneC)), goneD:union(was.map(e => e.goneD))
   };
   // The furthest along wins when the job you're keeping is still just "Trying to pull"
-  const st = keep.status !== "pursuing" ? keep.status : ["won", "pulled", "coworker", "rejected", "bigwheel", "filled"].find(s => others.some(j => j.status === s)) || "pursuing";
+  const st = keep.status !== "pursuing" ? keep.status : ["won", "lost", "pulled", "coworker", "rejected", "bigwheel", "filled"].find(s => others.some(j => j.status === s)) || "pursuing";
   const bw = others.map(j => BIGWHEEL[j.key]).find(Boolean);
   others.forEach(j => {
     JOBEDIT[j.key] = { deleted:true, into:keep.key, company:j.company, position:j.position, ...(j.opening > 1 ? { opening:j.opening } : {}) };
@@ -6630,10 +6571,10 @@ function openJob(key){
   const P = pipeline(), j = key ? P.byJob.get(key) : null;
   if (key && !j) return;
   JR = j ? {
-    key, isNew:false, company:j.company, position:j.position, link:j.link, terms:j.terms, notes:j.notes, about:j.about || "", jd:j.jd || "", status:j.status, first:j.first, last:j.last, touches:j.touches, opening:j.opening,
+    key, isNew:false, company:j.company, position:j.position, link:j.link, terms:j.terms, notes:j.notes, about:j.about || "", jd:j.jd || "", city:j.city || "", status:j.status, first:j.first, last:j.last, touches:j.touches, opening:j.opening,
     dates:[...j.dates].sort(), candidates:[...j.cands], sourced:j.sourced.map(s => s.name).filter(Boolean), gone:[], goneC:[], goneD:[],
     managers:[...j.rawM.values()].map(x => { const m = P.byMgr.get(x.key); return { key:x.key, title:m.title, name:m.name, email:m.email, phone:m.phone, dates:x.dates, last:m.last }; })
-  } : { key:"u" + Date.now().toString(36), isNew:true, company:"", position:"", link:"", terms:false, notes:"", about:"", jd:"", status:"pursuing", dates:[isoToday()], candidates:[], sourced:[], gone:[], goneC:[], goneD:[], newTasks:[], managers:[{ key:"m" + Date.now().toString(36), title:"", name:"", email:"", phone:"", dates:[] }] };
+  } : { key:"u" + Date.now().toString(36), isNew:true, company:"", position:"", link:"", terms:false, notes:"", about:"", jd:"", city:"", status:"pursuing", dates:[isoToday()], candidates:[], sourced:[], gone:[], goneC:[], goneD:[], newTasks:[], managers:[{ key:"m" + Date.now().toString(36), title:"", name:"", email:"", phone:"", dates:[] }] };
   JR_START = JSON.stringify(JR);
   $("#jr-del").hidden = JR.isNew; $("#jr-source").hidden = JR.isNew; $("#jr-mm").hidden = JR.isNew;
   const del = $("#jr-del"); del.dataset.armed = ""; del.classList.remove("armed"); del.textContent = "Delete job";
@@ -6653,6 +6594,8 @@ function jrAddTask(){
   jrTasksChanged(); $("#jr-task").focus();
 }
 const jtDueInput = t => `<input type="date" class="jt-due${t.due && t.due < isoToday() ? " late" : ""}" data-jt-due="${esc(t.id)}" value="${esc(t.due || "")}" aria-label="Due date: ${esc(t.text)}">`;
+// Location, About and job description belong to pulled jobs only. Closed Won and Closed Lost were pulled once, so they keep showing anything already saved
+const jrDocsShow = J => J.status === "pulled" || ((J.status === "won" || J.status === "lost") && !!(J.city || J.about || J.jd));
 const jrBwLine = J => `I'll remind you to check in on ${longDate(bwNext({ key:J.key, last:J.last }))}, and every 20 working days after that.`;
 function renderJr(){
   const J = JR;
@@ -6670,10 +6613,11 @@ function renderJr(){
       <label class="check" style="margin-top:10px"><input type="checkbox" id="jr-terms" data-j="terms"${J.terms ? " checked" : ""}> Terms</label>
       <div class="field" style="margin-top:10px"><label for="jr-notes">Notes</label><textarea id="jr-notes" data-j="notes" rows="2">${esc(J.notes)}</textarea></div>
     </div>
-    <div class="jr-sec" id="jr-docs">
-      <h3>Job description and About</h3>
-      <p class="jr-meta" style="margin:0 0 10px">Save them here once the job's pulled, then pick the job on Candidate Match or RIG to load both in one click.</p>
-      <div class="field"><label for="jr-about">Company About section</label><textarea id="jr-about" class="jr-long" data-j="about" rows="3" placeholder="Paste the About section from the company's LinkedIn page">${esc(J.about)}</textarea></div>
+    <div class="jr-sec" id="jr-docs"${jrDocsShow(J) ? "" : " hidden"}>
+      <h3>Location, About and job description</h3>
+      <p class="jr-meta" style="margin:0 0 10px">Only for pulled jobs. Pick the job on Candidate Match or RIG to load all three in one click (the city goes into RIG's location).</p>
+      <div class="field"><label for="jr-city">City the position is in</label><input type="text" id="jr-city" data-j="city" value="${esc(J.city || "")}" placeholder="e.g. Irvine, CA" autocomplete="off"></div>
+      <div class="field" style="margin-top:10px"><label for="jr-about">Company About section</label><textarea id="jr-about" class="jr-long" data-j="about" rows="3" placeholder="Paste the About section from the company's LinkedIn page">${esc(J.about)}</textarea></div>
       <div class="field" style="margin-top:10px"><label for="jr-jd">Job description</label><textarea id="jr-jd" class="jr-long" data-j="jd" rows="4" placeholder="Paste the full job description">${esc(J.jd)}</textarea></div>
     </div>
     <div class="jr-sec">
@@ -6710,7 +6654,7 @@ function renderJr(){
 $("#jr-body").addEventListener("input", e => {
   const f = e.target.closest("[data-j]"), m = e.target.closest("[data-m]");
   if (f) JR[f.dataset.j] = f.type === "checkbox" ? f.checked : f.value;
-  if (f?.id === "jr-status"){ f.className = "st-" + f.value; const n = $("#jr-bw"); n.hidden = f.value !== "bigwheel"; if (!n.hidden) n.textContent = jrBwLine(JR); }
+  if (f?.id === "jr-status"){ f.className = "st-" + f.value; const n = $("#jr-bw"); n.hidden = f.value !== "bigwheel"; if (!n.hidden) n.textContent = jrBwLine(JR); $("#jr-docs").hidden = !jrDocsShow(JR); }
   if (m) JR.managers[Number(m.closest(".jr-mgr").dataset.i)][m.dataset.m] = m.value;
   if (f?.tagName === "TEXTAREA") ciGrow(f);
 });
@@ -6758,13 +6702,13 @@ $("#jr-body").addEventListener("click", e => {
   if (rm){ const [x] = JR.managers.splice(Number(rm.dataset.rmMgrJ), 1); JR.gone.push(x.key); renderJr(); }
   if (rc){ const [x] = JR.candidates.splice(Number(rc.dataset.rmCandJ), 1); JR.goneC.push(norm(x)); renderJr(); }
 });
-function afterJobChange(){ fillJobPicks(); if (!$("#view-dashboard").hidden) renderDash(); if (!$("#view-middleton").hidden) renderImport(); if (!$("#view-source").hidden) soRender(); }
+function afterJobChange(){ fillJobPicks(); if (!$("#view-pipe").hidden) plRender(); if (!$("#view-dashboard").hidden) renderDash(); if (!$("#view-middleton").hidden) renderImport(); if (!$("#view-source").hidden) soRender(); }
 function saveJob(){
   const J = JR, company = J.company.trim(), position = J.position.trim();
   if (!company && !position){ $("#jr-company").focus(); return false; }
   const was = JOBEDIT[J.key] || {}, more = (a, b) => [...new Set([...(a || []), ...b])];
   JOBEDIT[J.key] = {
-    ...(J.opening > 1 ? { opening:J.opening } : {}), company, position, link:normUrl(J.link), terms:!!J.terms, notes:J.notes.trim(), about:(J.about || "").trim(), jd:(J.jd || "").trim(), dates:J.dates, candidates:J.candidates,
+    ...(J.opening > 1 ? { opening:J.opening } : {}), company, position, link:normUrl(J.link), terms:!!J.terms, notes:J.notes.trim(), about:(J.about || "").trim(), jd:(J.jd || "").trim(), city:(J.city || "").trim(), dates:J.dates, candidates:J.candidates,
     managers:J.managers.map(m => ({ key:m.key, title:m.title.trim(), name:m.name.trim(), email:m.email.trim(), phone:formatPhone(m.phone), dates:m.dates })).filter(m => m.title || m.name || m.email || m.phone),
     gone:more(was.gone, J.gone), goneC:more(was.goneC, J.goneC), goneD:more(was.goneD, J.goneD).filter(d => !J.dates.includes(d))
   };
@@ -7086,7 +7030,7 @@ function soJobGroups(P, sel, label){
   const group = (l, list) => list.length ? `<optgroup label="${l}">${list.map(opt).join("")}</optgroup>` : "";
   // A job that's since been deleted still shows, so the candidate doesn't silently lose their match
   const gone = sel && sel !== "*" && !P.byJob.has(sel) ? `<option value="${esc(sel)}" selected>${esc(label || "A deleted job")}</option>` : "";
-  return gone + group("Pulled", by("pulled")) + group("Still trying to pull", by("pursuing")) + group("Pulled by Coworker", by("coworker")) + group("Company Rejected", by("rejected")) + group("Closed Won", by("won")) + group("Filled / unavailable", by("filled")) + group("No job ATM / Big Wheel", by("bigwheel"));
+  return gone + group("Pulled", by("pulled")) + group("Still trying to pull", by("pursuing")) + group("Pulled by Coworker", by("coworker")) + group("Company Rejected", by("rejected")) + group("Closed Won", by("won")) + group("Closed Lost", by("lost")) + group("Filled / unavailable", by("filled")) + group("No job ATM / Big Wheel", by("bigwheel"));
 }
 function soRecHTML(r, P){
   const id = f => `so-${esc(r.id)}-${f}`;
@@ -7708,7 +7652,7 @@ const SCR = Object.assign({ q:"", t:"", jd:"", cv:"", open:false, asked:[] }, st
 const saveScr = () => store.set("md.screen", SCR);
 const scrQ = $("#scr-q"), scrT = $("#scr-t"), scrJd = $("#scr-jd"), scrCv = $("#scr-cv"), scrToggle = $("#scr-toggle");
 function parseQuestions(raw){
-  let lines = String(raw || "").replace(/\r/g, "").split("\n").map(l => l.replace(/\*\*|__/g, "").trim()).filter(Boolean);
+  let lines = String(raw || "").replace(/\r/g, "").split("\n").map(l => l.replace(/\*\*|__/g, "").trim()).filter(l => l && !/^`{3}/.test(l));   // code block fences aren't questions
   // A whole pasted answer: keep what comes after the last "questions" heading
   const h = lines.map((l, i) => /question/i.test(l) && l.length < 90 && !/^\s*(q\s*)?\d{1,2}\s*[.):-]/i.test(l) ? i : -1).filter(i => i >= 0).pop();
   if (h != null && lines.slice(h + 1).some(l => /^(q\s*)?\d{1,2}\s*[.):-]\s*\S/i.test(l))) lines = lines.slice(h + 1);
@@ -8233,7 +8177,8 @@ const SPOTS = [
   { k:/add (a )?(hiring )?manager|hiring managers? (form|section|boxes)/, view:"middleton", el:"#m-mgrs", say:"Add the hiring managers here." },
   { k:/(spec|hiring manager|manager) (call )?transcript|transcript (for|on) (the )?(job )?spec/, view:"spec", el:"#spec-transcript", say:"Paste the hiring manager call transcript here." },
   { k:/screen(ing)?|transcript/, view:"notes", open:"scr", el:"#scr", say:"Here's the screening call." },
-  { k:/fit score|score (the |a |this )?(resume|candidate)|gaps?\b/, view:"match", el:"#x-fit-open", say:"Here's the fit score. It also lists the gaps and writes the screening questions." },
+  { k:/spam check/, view:"match", el:"#x-spam-open", say:"Here's SPAM Check: just the three scores and why they're a fit." },
+  { k:/candidate check|fit score|score (the |a |this )?(resume|candidate)|gaps?\b/, view:"match", el:"#x-fit-open", say:"Here's Candidate Check. It gives the fit score, lists the gaps and writes the screening questions in a code block you can copy." },
   { k:/proof points?|bullets?/, view:"match", el:"#x-bullets", say:"Here are the proof points for the client." },
   { k:/resume/, view:"match", el:"#x-resume", say:"Paste the resume here." },
   { k:/paste (the )?answer|clean ?up/, view:"boolean", el:"#g-answer", say:"Paste the answer here, then Clean up." },
@@ -8243,7 +8188,7 @@ const SPOTS = [
 const PAGES = [
   { k:/dash ?board/, view:"dashboard" }, { k:/middle ?ton|middle town/, view:"middleton" }, { k:/\brig\b|boolean/, view:"boolean" },
   { k:/candidate match|\bmatch\b/, view:"match" }, { k:/candidate notes|\bnotes\b/, view:"notes" }, { k:/job spec|\bspec\b/, view:"spec" },
-  { k:/sourc(e|ing)/, view:"source" }, { k:/post[- ]?interview|debrief/, view:"post" }, { k:/a(d|dd) st(alk|ock)|stalk|agency/, view:"stalk" }, { k:/\bhome\b|your (mind|brain)|main screen|start screen/, view:"home" }
+  { k:/sourc(e|ing)/, view:"source" }, { k:/^(?!how|what)(.*\b)?pipeline\b|kanban|post[- ]?interview|debrief/, view:"pipe" }, { k:/a(d|dd) st(alk|ock)|stalk|agency/, view:"stalk" }, { k:/\bhome\b|your (mind|brain)|main screen|start screen/, view:"home" }
 ];
 const CMD_RE = /^(ok(ay)? |hey |please |piper,? |can you |could you |would you |i want to |i need to |let me )*(open|go( back)?( to)?|back to|take me( back)?( to)?|bring (me )?(up|to|back)|pull up|show( me)?|navigate to|switch to|jump to|head to|find|wheres|where (is|are|do i|can i|would i|should i))\b/;
 function command(q){
@@ -8255,16 +8200,16 @@ function command(q){
 const KB = [
   { k:/paste.*(sheet|excel)|excel|spreadsheet|tracking sheet|import|unrepeated|de-?dup|call list/, a:"Middleton Method tab, Paste your sheet at the top. Copy the rows from Excel and paste: I list every job, every manager once by days since you last reached them, and the candidates. Tick who to call and they land on the dashboard.", act:{ label:"Open it", view:"middleton", open:"mi" } },
   { k:/screen(ing)?|transcript|questions? (for|to ask)|call questions/, a:"Candidate Notes tab, Screening call at the bottom. Paste the questions, read them off the numbered boxes on the call, then paste the transcript and the job description and copy it all out for the assessment.", act:{ label:"Open screening call", open:"scr" } },
-  { k:/gap|fit score|score.*(resume|candidate)|resume|proof point|bullet|match/, a:"Candidate Match tab. Paste the resume: the keyword match is instant, the five proof points are drafted from the resume, and the Fit score prompt gives keyword, hard requirements and niche scores, the gaps, and up to 15 screening questions (none under a 75% fit).", act:{ label:"Open Candidate Match", view:"match" } },
+  { k:/gap|fit score|score.*(resume|candidate)|resume|proof point|bullet|match/, a:"Candidate Match tab. Paste the resume: the keyword match is instant, the five proof points are drafted from the resume, and SPAM Check gives the keyword, hard requirements and niche scores and why they're a fit; Candidate Check adds the overall fit, the gaps and up to 15 screening questions in a copyable code block (none under a 75% fit).", act:{ label:"Open Candidate Match", view:"match" } },
   { k:/boolean|search string|\brig\b|linkedin|sourc|keyword search/, a:"The RIG tab: Role, Industry, Geography, then the job description. Copy the prompt, paste the answer back, and Clean up puts it in house format.", act:{ label:"Open RIG", view:"boolean" } },
   { k:/candidate notes?|intake|notes for (the )?crm/, a:"Candidate Notes holds the intake questions for the candidate call. Copy notes puts the answers on your clipboard, questions in bold.", act:{ label:"Open Candidate Notes", view:"notes" } },
-  { k:/post[- ]?interview|debrief|after (the )?interview|counter ?offer/, a:"Post Interview: Candidate Post Interview and Client Post Interview, one open at a time. Fill in the stage you're on; Copy notes takes only the boxes with answers.", act:{ label:"Open Post Interview", view:"post" } },
+  { k:/\bpipeline\b|kanban|interview stage|post[- ]?interview|debrief|after (the )?interview|counter ?offer/, a:"Pipeline: pick a pulled job and everyone you've submitted sits on a board, Submitted through Offer, Closed Won and Not Moving Forward. Drag them across as they interview. Each record keeps their details, the interview dates, and the candidate's and client's feedback for every stage, one section open at a time.", act:{ label:"Open Pipeline", view:"pipe" } },
   { k:/job spec|spec sheet|speed spec|job order|hiring manager call/, a:"Job Spec: the contact fields up top, then Speed Spec or the full Job Spec Sheet. Only one is open at a time.", act:{ label:"Open Job Spec", view:"spec" } },
   { k:/agency|ad stalk|end client|real client|who.*client/, a:"Ad Stalk: paste the agency's ad and I'll hand off a research prompt to find the end client. Then send the company and position to the Middleton Method.", act:{ label:"Open Ad Stalk", view:"stalk" } },
   { k:/news|funding|form ?d|raised|investor|funded/, a:"Medtech news and new money are at the bottom of the Dashboard, with a prompt that checks FormDs.com and SEC Form D filings for who's likely to hire.", act:{ label:"Show me", view:"dashboard", scroll:"#d-fund" } },
   { k:/bullhorn|terms/, a:"Bullhorn Checked and Terms are the two boxes next to Entry # on the Middleton Method form. Bullhorn has to be ticked before an entry saves.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/middleton|save.*entry|log (a|the) (job|entry)|copy for excel/, a:"Middleton Method: log the company, position and hiring managers, save it, then copy it from Saved entries straight into your sheet.", act:{ label:"Open Middleton Method", view:"middleton" } },
-  { k:/status|filled|unavailable|mark.*pulled|coworker|rejected/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, Pulled by Coworker, Company Rejected, Closed Won, Filled / unavailable, or No job ATM / Big Wheel.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
+  { k:/status|filled|unavailable|mark.*pulled|coworker|rejected|closed lost/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, Pulled by Coworker, Company Rejected, Closed Won, Closed Lost (filled by a candidate you didn't introduce), Filled / unavailable, or No job ATM / Big Wheel.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
   { k:/dashboard|overview/, a:"The Dashboard: your counts, your To Do List, your calendar, your Manager Check In, your Terms Amendments, pipeline age, manager responses, daily KPIs and the medtech news.", act:{ label:"Open the Dashboard", view:"dashboard" } }
 ];
 /* Records: "pull up Acme", "open the Kestrel quality job", "show me Jane Doe", "what's the status of Silverline", or just a name.
@@ -8402,7 +8347,7 @@ function answer(raw){
   if (/how many|count|pipeline|pulled|tried to pull|jobs/.test(q) && !/where|how do/.test(q)){
     if (!P.jobs.length) return { text:"No jobs yet. Paste your sheet on the Middleton Method tab.", acts:[{ label:"Paste my sheet", view:"middleton", open:"mi" }] };
     const by = s => P.jobs.filter(j => j.status === s).length;
-    return { text:`You've tried to pull ${P.jobs.length} job${P.jobs.length === 1 ? "" : "s"}: ${by("pursuing")} still in play, ${by("pulled")} pulled, ${by("coworker") ? `${by("coworker")} pulled by a coworker, ` : ""}${by("rejected") ? `${by("rejected")} rejected by the company, ` : ""}${by("won") ? `${by("won")} closed won, ` : ""}${by("filled")} filled or gone${by("bigwheel") ? `, ${by("bigwheel")} Big Wheel with no job right now` : ""}. ${P.mgrs.length} hiring managers and ${P.cands.length} candidates across them.` };
+    return { text:`You've tried to pull ${P.jobs.length} job${P.jobs.length === 1 ? "" : "s"}: ${by("pursuing")} still in play, ${by("pulled")} pulled, ${by("coworker") ? `${by("coworker")} pulled by a coworker, ` : ""}${by("rejected") ? `${by("rejected")} rejected by the company, ` : ""}${by("won") ? `${by("won")} closed won, ` : ""}${by("lost") ? `${by("lost")} closed lost, ` : ""}${by("filled")} filled or gone${by("bigwheel") ? `, ${by("bigwheel")} Big Wheel with no job right now` : ""}. ${P.mgrs.length} hiring managers and ${P.cands.length} candidates across them.` };
   }
   const hit = KB.find(x => x.k.test(q));
   if (hit) return { text:hit.a, acts:[hit.act] };
@@ -10329,6 +10274,7 @@ async function homeOff(){
 // Clears whatever the last step left open
 function tourTidy(){
   if (jr.open) jr.close();
+  if (pr.open) pr.close();
   if (mr.open) mr.close();
   if ($("#jm").open) $("#jm").close();
   $("#alerts").innerHTML = ""; ALERTS_ON.clear();
@@ -10477,6 +10423,20 @@ const DEMO_STEPS = [
     act: async () => { await pause(300); pasteInto("#x-resume", DEMO_RESUME); await pause(2200); tourSpot("#x-keywords"); await pause(2600); tourSpot("#x-bullets"); } },
   { view:"notes", el:"#notes-name", say:"Candidate Notes: your intake for the call and your screening questions, numbered to read off, ready for the CRM.", bits:["INTAKE", "SCREENING", "CRM", "JORDAN ELLIS"],
     act: async () => { await typeInto("#notes-name", "Jordan Ellis"); await pause(1000); setScrOpen(true); pasteInto("#scr-q", DEMO_QUESTIONS); tourSpot("#scr"); } },
+  { view:"pipe", el:"#pl-board", say:"Pipeline: everyone you've submitted, stage by stage. Drag them along as they interview. Each record keeps their details, the interview dates, and both sides' feedback from every round.", bits:["PIPELINE", "SUBMITTED", "INITIAL REQUEST", "SECOND ROUND", "FINAL", "OFFER", "CLOSED WON"],
+    act: async () => {
+      const j = demoJob(/acme/i); if (!j) return;
+      if (PL_JOB !== j.key){ PL_JOB = j.key; plRender(); }
+      await pause(1400);
+      const c = (PIPE.jobs[j.key]?.cards || []).find(x => x.name === "Riley Chen"); if (!c) return;
+      tourSpot(plBoard.querySelector(`[data-card="${c.id}"]`)); await pause(1100);
+      const from = c.stage, logged = plMove(j.key, c, "second"); plRender(); plMovedToast(c, j.key, from, logged);
+      tourSpot(plBoard.querySelector(`[data-card="${c.id}"]`)); await pause(1500);
+      plOpen(c.id); await pause(700);
+      if (c.notes._open !== "second_client") $('#pr-notes [data-panel="second_client"]')?.click();
+      tourSpot("#pr-notes"); await pause(2400);
+      tourSpot("#pr-prev"); await pause(800); $("#pr-prev").click();
+    } },
   { view:"dashboard", say:"Under the gear: my voice and the mic, which AI your prompts open in, and a backup file of everything every few days at 4, so nothing's ever lost.", bits:["SETTINGS", "COPILOT", "CHATGPT", "CLAUDE", "BACKUP"],
     act: async () => {
       tourSpot("#ctl-set"); await pause(1200); openSettings(); await pause(400);
@@ -10598,6 +10558,470 @@ setScrOpen(!!SCR.open); renderScreen();
   requestAnimationFrame(edges);
 }
 
+/* =========================================================
+   PIPELINE: everyone submitted to a job, stage by stage, as a board you drag across.
+   Each candidate's record keeps their details, the interview times, and the candidate's and the client's
+   feedback for every stage they reach (the debrief questions that used to be the Post Interview page).
+   md.pipe = { jobs:{ [jobKey]:{ extra:[{ id }], cards:[card] } } }; md.pipejob = the job on screen.
+   card = { id, name, stage, added, since, title, employer, location, salary, otherIv, rank, resume,
+            hist:{ [stageId]:{ in, iv (date and time booked), done (day it happened) } }, notes:{ "<stage>_<question>":answer }, showPrev }
+   ========================================================= */
+const PL_NOTES = id => [{ type:"section", q:"Notes" }, { id, q:"Notes", type:"long", bare:true }];
+const PL_Q = (() => {
+  const cand = { req:[
+    { type:"section", q:"Initial Interview Request" },
+    { id:"cirThink", q:"What do they think about the company now that they've had time to do more research/reflect?", type:"medium" },
+    { id:"cirMotive", q:"How does this role match with their motivation (salary, product/project, career growth, etc.)?", type:"medium" },
+    { id:"cirLike", q:"What do they like about the role/company?", type:"medium" },
+    { id:"cirConcern", q:"What concerns do they have about the role/company?", type:"medium" },
+    { id:"cirAsk", q:"What questions do they have for you/the hiring manager?", type:"medium", wide:true },
+    { id:"cirOther", q:"What other interviews do they have?", type:"group", group:{ id:"cirIv", label:"Interview", add:"+ Add another interview", fields:[
+      { id:"where", q:"What company?", type:"short" },
+      { id:"stage", q:"What stage?", type:"short" },
+      { id:"feel", q:"How do they feel about this company compared to it?", type:"short" }
+    ]}},
+    { type:"sub", q:"Discuss counteroffers" },
+    { id:"cirCounter", q:"Would their current company counter them if they leave?", type:"medium" },
+    { id:"cirReact", q:"How would they react? What can they offer to make your candidate stay?", type:"medium" },
+    { type:"sub", q:"Reconfirm" },
+    { id:"cirSalary", q:"Desired salary", type:"short" },
+    { id:"cirCommute", q:"Acceptable commute / work schedule (on-site/remote/hybrid)", type:"short" },
+
+  ], init:[
+    { type:"section", q:"Initial Interview Debrief" },
+    { id:"cidGo", q:"How did the interview go?", type:"medium" },
+    { id:"cidDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"cidTeam", q:"What were their thoughts on the team/individual they met?", type:"medium" },
+    { id:"cidRole", q:"What are their thoughts on the role/company now that they know a little more?", type:"medium" },
+    { id:"cidConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"cidAsk", q:"Any questions that they didn't get to answer that they'd like you to ask the client?", type:"medium" },
+    { id:"cidLeft", q:"How was it left?", type:"medium" },
+    { id:"cidCounter", q:"If they left their current company, would they get countered?", type:"medium" },
+    { id:"cidReact", q:"How would they react?", type:"medium", wide:true },
+    { type:"script", q:"Tip", text:"Bring up other interviews previously discussed." },
+    { id:"cidStage", q:"What stage are they at with each interview?", type:"medium" },
+    { id:"cidNext", q:"When is the next step?", type:"medium" },
+    { id:"cidOther", q:"What other interviews do they have?", type:"medium" },
+    { id:"cidCompare", q:"How does this interview compare to their other interview(s)?", type:"medium" },
+
+  ], mid:[
+    { type:"section", q:"Middle Interview Debrief" },
+    { id:"cmdGo", q:"How did the interview go?", type:"medium" },
+    { id:"cmdDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"cmdTeam", q:"What were their thoughts on the team/individual they met?", type:"medium" },
+    { id:"cmdRole", q:"What are their thoughts on the role/company now that they know a little more?", type:"medium" },
+    { id:"cmdConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"cmdAsk", q:"Any questions that they didn't get to answer that they'd like you to ask the client?", type:"medium" },
+    { id:"cmdLeft", q:"How was it left?", type:"medium" },
+    { id:"cmdFamily", q:"Is their family/decision maker still ok with them changing jobs?", type:"medium" },
+    { type:"script", q:"Tip", text:"Bring up counteroffers again." },
+    { id:"cmdCounter", q:"If they leave their current company, would they get a counter?", type:"medium" },
+    { id:"cmdReact", q:"How would they react to a counter?", type:"medium" },
+    { id:"cmdStay", q:"What could their current company do to make them stay?", type:"medium", wide:true },
+    { type:"script", q:"Tip", text:"Discuss why it's a bad idea to accept counteroffers, and revisit the candidate's motivations to keep them engaged with the interview process. Then bring up other interviews previously discussed." },
+    { id:"cmdStage", q:"What stage are they at with each interview?", type:"medium" },
+    { id:"cmdNext", q:"When is the next step?", type:"medium" },
+    { id:"cmdOther", q:"What other interviews do they have?", type:"medium" },
+    { id:"cmdRank", q:"How do the other interviews compare to this interview (have them rank opportunities)?", type:"medium" },
+    { id:"cmdWhy", q:"Why that ranking?", type:"medium", wide:true },
+    { type:"sub", q:"If it's an on-site interview" },
+    { id:"cmdCommute", q:"How was the commute? Could they see themself doing it every day, during rush hour?", type:"medium", hint:"Check Google Maps for rush hour." },
+    { id:"cmdFacility", q:"What did they think of the facilities?", type:"medium" },
+    { id:"cmdOthers", q:"Others to discuss", type:"medium", wide:true },
+    { type:"sub", q:"Wrapping up" },
+    { id:"cmdRefs", q:"References", type:"medium" },
+    { id:"cmdStart", q:"Tentative start date", type:"medium" },
+
+  ], final:[
+    { type:"section", q:"Final Interview Debrief" },
+    { id:"cfdComp", q:"Confirm desired compensation", type:"parts", parts:["Base salary", "Bonus", "Sign-on bonus", "Equity"] },
+    { id:"cfdOther", q:"Other compensation", type:"parts", parts:["401k matching %", "Education contributions/reimbursements", "Gas allowance/gas card", "Vehicle allowance/company vehicle", "Per diem (traveling roles)", "Other"] },
+    { type:"sub", q:"Location" },
+    { id:"cfdCommute", q:"Commute (current vs new)", type:"medium" },
+    { id:"cfdSched", q:"Thoughts on work schedule (on-site/remote/hybrid)", type:"medium" },
+    { type:"sub", q:"Personal situation" },
+    { id:"cfdFamily", q:"How does the candidate's family/decision makers feel about them changing jobs?", type:"medium", wide:true },
+    { type:"sub", q:"Interest in the opportunity" },
+    { id:"cfdCompany", q:"Feeling about the company itself", type:"medium" },
+    { id:"cfdManager", q:"Feeling about the manager the candidate would report to", type:"medium" },
+    { id:"cfdTeam", q:"Feeling about teammates/coworkers they've met", type:"medium" },
+    { id:"cfdScope", q:"Feeling about scope of work (desire and ability)", type:"medium" },
+    { id:"cfdIndustry", q:"Thoughts on industry/project/product", type:"medium" },
+    { id:"cfdSee", q:"\u201cCan you see yourself working there?\u201d", type:"medium" },
+    { type:"sub", q:"Setting the scene" },
+    { id:"cfdStart", q:"Possible start date", type:"short" },
+    { id:"cfdNotice", q:"Notice period", type:"short" },
+    { id:"cfdBlock", q:"Anything that could prevent that start date (vacation, bonus/equity, finish project, etc.)?", type:"medium", wide:true },
+    { type:"sub", q:"Counteroffer" },
+    { id:"cfdLikely", q:"Likelihood to get a counteroffer", type:"medium" },
+    { id:"cfdReact", q:"Reaction if they get one", type:"medium" },
+    { id:"cfdStay", q:"What could their current company offer to make them stay?", type:"medium", wide:true },
+    { type:"script", q:"Tip", text:"Re-cover their motivation for leaving and why taking counters is a bad idea." },
+    { type:"sub", q:"Other interviews" },
+    { id:"cfdWhere", q:"What company are they with?", type:"medium" },
+    { id:"cfdStage", q:"What stage are they?", type:"medium" },
+    { id:"cfdRank", q:"How do they rank/compare opportunities?", type:"medium" },
+    { id:"cfdCancel", q:"What could the client offer to make them cancel other interviews?", type:"medium" },
+    { type:"sub", q:"Visa sponsorship" },
+    { id:"cfdVisa", q:"If the candidate requires sponsorship/transfer, have you facilitated conversations with your candidate and client so they both know exactly what they'll need to do for the visa to get sponsored/transferred?", type:"pick", options:["Yes", "No", "Not needed"], detail:{ when:"Yes", label:"Details" } },
+
+  ]};
+  const client = { req:[
+    { type:"section", q:"Initial Interview Request" },
+    { id:"kirLike", q:"What do they like about the submitted candidate's background?", type:"medium" },
+    { id:"kirConcern", q:"What are their concerns with their background?", type:"medium" },
+    { id:"kirAssess", q:"What will they be assessing during this stage? (technical, cultural, screening, etc.)", type:"medium" },
+    { id:"kirLook", q:"What will they be looking for that will make them want to move them towards the next stage?", type:"medium" },
+    { id:"kirCount", q:"How many other people are in the process for this role?", type:"short" },
+    { id:"kirStage", q:"What stage?", type:"short" },
+    { id:"kirFrom", q:"From agencies or internal sources?", type:"short" },
+    { id:"kirCompare", q:"Initial thoughts, but how does your candidate compare to the others in the process?", type:"medium", wide:true },
+
+  ], init:[
+    { type:"section", q:"Initial Interview Debrief" },
+    { id:"kidGo", q:"How did the interview go?", type:"medium" },
+    { id:"kidDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"kidWell", q:"What went well?", type:"medium" },
+    { id:"kidConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"kidCount", q:"How many other people are in the pipeline?", type:"short" },
+    { id:"kidStage", q:"What stage?", type:"short" },
+    { id:"kidFrom", q:"Are the other options from agencies or internal?", type:"short" },
+    { id:"kidHow", q:"How do they compare?", type:"short" },
+    { id:"kidCompare", q:"How does this candidate compare to the other ones in the process/that they've spoken with?", type:"medium", wide:true },
+    { id:"kidLeft", q:"How was it left?", type:"medium" },
+    { id:"kidNext", q:"What's the next step?", type:"medium" },
+    { id:"kidFit", q:"Is the candidate a good cultural fit for their company?", type:"medium", wide:true },
+
+  ], mid:[
+    { type:"section", q:"Middle Interview Debrief" },
+    { id:"kmdGo", q:"How did the interview go?", type:"medium" },
+    { id:"kmdDiscuss", q:"What did they discuss?", type:"medium" },
+    { id:"kmdWell", q:"What went well?", type:"medium" },
+    { id:"kmdConcern", q:"What concerns do they have?", type:"medium" },
+    { id:"kmdCount", q:"How many other people are in the pipeline?", type:"short" },
+    { id:"kmdStage", q:"What stage?", type:"short" },
+    { id:"kmdFrom", q:"Are the other options from agencies or internal?", type:"short" },
+    { id:"kmdCompare", q:"How does this candidate compare to the other ones in the process/that they've spoken with?", type:"short" },
+    { id:"kmdLeft", q:"How was it left?", type:"medium" },
+    { id:"kmdNext", q:"What's the next step?", type:"medium" },
+    { id:"kmdSalary", q:"Are they still comfortable with the submitted salary for the candidate?", type:"medium" },
+    { id:"kmdFit", q:"Could they see the candidate fitting into their team?", type:"medium" },
+
+  ], final:[
+    { type:"section", q:"Final Interview Debrief" },
+    { id:"kfdGo", q:"How did the interview go?", type:"medium" },
+    { id:"kfdDiscuss", q:"What did you discuss?", type:"medium" },
+    { id:"kfdLike", q:"What did you like about them?", type:"medium" },
+    { id:"kfdOthers", q:"What other candidates do they have in the pipeline?", type:"medium" },
+    { id:"kfdCompare", q:"How does your candidate compare to the others they've seen?", type:"medium" },
+    { id:"kfdFit", q:"Could the client see the candidate fitting into their team/company?", type:"medium" },
+    { id:"kfdOffer", q:"Will they be offering your candidate?", type:"short" },
+    { id:"kfdStart", q:"When would they want the candidate to start?", type:"short" },
+    { id:"kfdComp", q:"If they do progress to an offer, what level of compensation do they see the candidate at?", type:"parts", parts:["Base", "Annual bonus", "Sign-on bonus", "Equity"] },
+
+  ]};
+  const comp = ["Base", "Bonus", "Sign-on bonus", "Equity"];
+  return {
+    sub:{
+      cand:[{ type:"section", q:"Submission" },
+        { id:"cSubOk", q:"Did they confirm they're happy to be submitted, at this salary?", type:"medium" },
+        { id:"cSubInt", q:"How interested are they right now?", type:"medium" }, ...PL_NOTES("cNotes")],
+      client:[{ type:"section", q:"Resume feedback" },
+        { id:"kSubThink", q:"What do they think of the resume?", type:"medium" },
+        { id:"kSubConcern", q:"Any concerns or questions about the background?", type:"medium" },
+        { id:"kSubNext", q:"What's the next step, and when will you hear back?", type:"medium", wide:true }, ...PL_NOTES("kNotes")]
+    },
+    iv1:{ cand:[...cand.req, ...cand.init, ...PL_NOTES("cNotes")], client:[...client.req, ...client.init, ...PL_NOTES("kNotes")] },
+    mid:{ cand:[...cand.mid, ...PL_NOTES("cNotes")], client:[...client.mid, ...PL_NOTES("kNotes")] },
+    final:{ cand:[...cand.final, ...PL_NOTES("cNotes")], client:[...client.final, ...PL_NOTES("kNotes")] },
+    offer:{
+      cand:[{ type:"section", q:"Offer" },
+        { id:"cOfrComp", q:"Offer as presented to them", type:"parts", parts:comp },
+        { id:"cOfrReact", q:"How did they react to the offer?", type:"medium" },
+        { id:"cOfrHold", q:"Anything holding them back from accepting?", type:"medium" },
+        { id:"cOfrCounter", q:"Has their current company countered, or might it?", type:"medium" },
+        { id:"cOfrOther", q:"Where are their other interviews now?", type:"medium" },
+        { id:"cOfrResign", q:"Resignation date", type:"short", input:"date" },
+        { id:"cOfrStart", q:"Start date", type:"short", input:"date" }, ...PL_NOTES("cNotes")],
+      client:[{ type:"section", q:"Offer" },
+        { id:"kOfrComp", q:"Offer details", type:"parts", parts:comp },
+        { id:"kOfrStart", q:"Proposed start date", type:"short", input:"date" },
+        { id:"kOfrBy", q:"Deadline for an answer", type:"short", input:"date" },
+        { id:"kOfrRoom", q:"Is there room to negotiate?", type:"medium" },
+        { id:"kOfrNext", q:"Background check and paperwork: what's next?", type:"medium" }, ...PL_NOTES("kNotes")]
+    },
+    won:{
+      cand:[{ type:"section", q:"Placed" },
+        { id:"cWonStart", q:"Confirmed start date", type:"short", input:"date" },
+        { id:"cWonResign", q:"How did the resignation go? Any counteroffer?", type:"medium" },
+        { id:"cWonCheck", q:"First week check in", type:"medium", wide:true }, ...PL_NOTES("cNotes")],
+      client:[{ type:"section", q:"Placed" },
+        { id:"kWonStart", q:"Confirmed start date", type:"short", input:"date" },
+        { id:"kWonDeal", q:"Placement details (salary, fee, invoice)", type:"medium" }, ...PL_NOTES("kNotes")]
+    },
+    nmf:{
+      cand:[{ type:"section", q:"Not moving forward" },
+        { id:"cNmfWhy", q:"Why isn't it moving forward on their side?", type:"medium", wide:true },
+        { id:"cNmfOpen", q:"Are they open to other roles?", type:"medium" }, ...PL_NOTES("cNotes")],
+      client:[{ type:"section", q:"Not moving forward" },
+        { id:"kNmfWhy", q:"Why isn't the client moving forward?", type:"medium", wide:true },
+        { id:"kNmfMore", q:"Would they look at someone similar?", type:"medium" }, ...PL_NOTES("kNotes")]
+    }
+  };
+})();
+// The board's columns. Extra interview rounds (Add interview stage) go between Second Round and Final, one job at a time
+const PL_BASE = [
+  { id:"submitted", name:"Submitted", kind:"sub" },
+  { id:"initial", name:"Initial Request", kind:"iv1", iv:true },
+  { id:"second", name:"Second Round", kind:"mid", iv:true },
+  { id:"final", name:"Final", kind:"final", iv:true },
+  { id:"offer", name:"Offer", kind:"offer" },
+  { id:"won", name:"Closed Won", kind:"won" },
+  { id:"nmf", name:"Not Moving Forward", kind:"nmf" }
+];
+const PL_ORD = ["Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"];
+const plLoad = v => ({ jobs:v && typeof v.jobs === "object" && v.jobs ? v.jobs : {} });
+let PIPE = plLoad(store.get("md.pipe", {})), PL_JOB = store.get("md.pipejob", "");
+const plSave = () => store.set("md.pipe", PIPE);
+const plJob = key => PIPE.jobs[key] || (PIPE.jobs[key] = { extra:[], cards:[] });
+function plStages(key){
+  const extra = (PIPE.jobs[key]?.extra || []).map((x, i) => ({ id:x.id, name:PL_ORD[i] ? `${PL_ORD[i]} Round` : `Round ${i + 3}`, kind:"mid", iv:true, extra:true }));
+  const at = PL_BASE.findIndex(s => s.id === "second") + 1;
+  return [...PL_BASE.slice(0, at), ...extra, ...PL_BASE.slice(at)];
+}
+const plNow = () => { const d = new Date(); return `${isoToday()}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const plWhen = v => { const d = new Date(v); return isNaN(d) ? v : d.toLocaleString("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }); };
+const plDay = v => v ? fromISO(v).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }) : "";
+const plNewCard = name => ({ id:"c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, stage:"submitted", added:isoToday(), since:isoToday(),
+  title:"", employer:"", location:"", salary:"", otherIv:"", rank:"", resume:"", hist:{ submitted:{ in:isoToday() } }, notes:{}, showPrev:false });
+/* Moving a card. Moving on from an interview round means that interview happened: it's logged on the day it was booked for
+   (once that's passed), otherwise today. A move to Not Moving Forward only logs a round whose booked day has passed. */
+function plMove(key, c, to, beforeId){
+  const stages = plStages(key), ix = id => stages.findIndex(s => s.id === id), from = c.stage, today = isoToday();
+  let logged = "";
+  if (from !== to && ix(to) >= 0){
+    const f = stages[ix(from)], h = c.hist[from] || (c.hist[from] = {}), booked = h.iv ? h.iv.slice(0, 10) : "";
+    if (f?.iv && !h.done && (to === "nmf" ? booked && booked <= today : ix(to) > ix(from))){ h.done = booked && booked <= today ? booked : today; logged = f.name; }
+    c.hist[to] = c.hist[to] || {}; c.hist[to].in = c.hist[to].in || today;
+    c.stage = to; c.since = today;
+  }
+  const J = plJob(key);
+  J.cards = J.cards.filter(x => x !== c);
+  const at = beforeId ? J.cards.findIndex(x => x.id === beforeId) : -1;
+  if (at < 0) J.cards.push(c); else J.cards.splice(at, 0, c);
+  plSave();
+  return logged;
+}
+const plStageName = (key, id) => plStages(key).find(s => s.id === id)?.name || "";
+function plMovedToast(c, key, from, logged){
+  if (from === c.stage) return;
+  const st = plStageName(key, c.stage);
+  toast(`${c.name || "Candidate"} moved to ${st}${logged ? `. ${logged} interview logged as done ${plDay(c.hist[from].done)}` : ""}`);
+}
+
+const plBoard = $("#pl-board");
+function plFill(){
+  const P = pipeline(), sel = $("#pl-job"), byName = (a, b) => jobLabel(a).localeCompare(jobLabel(b));
+  const pulled = P.jobs.filter(j => j.status === "pulled").sort(byName);
+  const closed = P.jobs.filter(j => j.status === "won" || j.status === "lost").sort(byName);
+  const more = P.jobs.filter(j => !pulled.includes(j) && !closed.includes(j) && PIPE.jobs[j.key]?.cards.length).sort(byName);
+  const n = j => { const k = PIPE.jobs[j.key]?.cards.length || 0; return k ? ` (${k})` : ""; };
+  const group = (label, list) => list.length ? `<optgroup label="${label}">${list.map(j => `<option value="${esc(j.key)}">${esc(jobLabel(j))}${n(j)}</option>`).join("")}</optgroup>` : "";
+  sel.innerHTML = `<option value="">${pulled.length + closed.length + more.length ? "Pick a job\u2026" : "No pulled jobs yet. Mark one Pulled in Every Job"}</option>`
+    + group("Pulled", pulled) + group("Closed", closed) + group("Other jobs with candidates here", more);
+  sel.value = P.byJob.has(PL_JOB) ? PL_JOB : "";
+  return P;
+}
+function plCardHTML(c, st){
+  const h = c.hist?.[c.stage] || {}, sub = [c.title, c.employer].filter(Boolean).join(" at "), days = daysSince(c.since || h.in || c.added);
+  const when = st.iv && h.iv ? `<span class="when${h.iv < plNow() ? " past" : ""}">${h.iv < plNow() ? "Was " : ""}${esc(plWhen(h.iv))}</span>` : "";
+  return `<div class="pl-card" draggable="true" tabindex="0" role="button" data-card="${esc(c.id)}" aria-label="${esc(c.name || "Unnamed")}, ${esc(st.name)}. Open their record">
+    <span class="age" title="Days in this stage">${days == null ? "" : days + "d"}</span><b>${esc(c.name || "Unnamed")}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${when}</div>`;
+}
+function plRender(){
+  const P = plFill(), key = $("#pl-job").value, j = key ? P.byJob.get(key) : null;
+  $("#pl-tools").hidden = !j; $("#pl-src").hidden = true;
+  if (!j){ plBoard.innerHTML = `<div class="dash-empty">Pick a pulled job above and its board shows up here: Submitted, Initial Request, Second Round, Final, Offer, Closed Won and Not Moving Forward.</div>`; return; }
+  const J = PIPE.jobs[key] || { extra:[], cards:[] }, stages = plStages(key), known = new Set(stages.map(s => s.id));
+  const on = new Set(J.cards.map(c => norm(c.name)));
+  // Names this job already knows: its candidates, and the people found for it in Candidate Sourcing
+  const names = [...new Set([...j.cands, ...j.sourced.filter(s => s.name && !s.notfit).map(s => s.name)].map(x => String(x).trim()).filter(x => x && !isPhoneName(x)))];
+  $("#pl-names").innerHTML = names.filter(x => !on.has(norm(x))).map(x => `<option value="${esc(x)}">`).join("");
+  const sent = j.sourced.filter(s => s.submitted && s.name && !on.has(norm(s.name)));
+  if (sent.length){ $("#pl-src").hidden = false; $("#pl-src").innerHTML = `<span>Marked Submitted in Candidate Sourcing:</span>${sent.map(s => `<button type="button" class="jr-chip" data-pl-addname="${esc(s.name)}">+ ${esc(s.name)}</button>`).join("")}`; }
+  $("#pl-stage-add").disabled = (J.extra || []).length >= 8;
+  plBoard.innerHTML = stages.map(st => {
+    const list = J.cards.filter(c => (known.has(c.stage) ? c.stage : "submitted") === st.id), used = J.cards.some(c => c.hist?.[st.id]);
+    return `<section class="pl-col pl-${st.kind}" data-stage="${st.id}" aria-label="${esc(st.name)}, ${list.length}">
+      <header class="pl-col-h"><h3>${esc(st.name)} <span class="pl-n">(${list.length})</span></h3>${st.extra && !used ? `<button type="button" class="pl-x" data-pl-rmstage="${st.id}" aria-label="Remove the ${esc(st.name)} stage" title="Remove this stage">\u00D7</button>` : ""}</header>
+      <div class="pl-cards">${list.map(c => plCardHTML(c, st)).join("") || `<p class="pl-empty">Drag a candidate here</p>`}</div></section>`;
+  }).join("");
+}
+function plAdd(name){
+  const el = $("#pl-add-name"); name = String(name ?? el.value).trim();
+  if (!PL_JOB) return;
+  if (!name){ el.focus(); return; }
+  if (isPhoneName(name)){ toast("That's a phone number, not a name."); el.select(); return; }
+  const J = plJob(PL_JOB);
+  if (J.cards.some(c => norm(c.name) === norm(name))){ toast(`${name} is already on this board`); return; }
+  J.cards.push(plNewCard(name)); plSave(); el.value = ""; plRender();
+  toast(`${name} added to Submitted`);
+}
+$("#pl-job").addEventListener("change", e => { PL_JOB = e.target.value; store.set("md.pipejob", PL_JOB); plRender(); });
+$("#pl-add").addEventListener("submit", e => { e.preventDefault(); plAdd(); });
+$("#pl-src").addEventListener("click", e => { const b = e.target.closest("[data-pl-addname]"); if (b) plAdd(b.dataset.plAddname); });
+$("#pl-stage-add").addEventListener("click", () => {
+  if (!PL_JOB) return;
+  const J = plJob(PL_JOB); if (J.extra.length >= 8) return;
+  J.extra.push({ id:"r" + Date.now().toString(36) }); plSave(); plRender();
+  const st = plStages(PL_JOB).filter(s => s.extra).pop();
+  toast(`Added ${st.name}, between Second Round and Final`);
+  plBoard.querySelector(`[data-stage="${st.id}"]`)?.scrollIntoView({ behavior:"smooth", block:"nearest", inline:"center" });
+});
+plBoard.addEventListener("click", e => {
+  const rm = e.target.closest("[data-pl-rmstage]");
+  if (rm){ const J = plJob(PL_JOB), name = plStageName(PL_JOB, rm.dataset.plRmstage); J.extra = J.extra.filter(x => x.id !== rm.dataset.plRmstage); plSave(); plRender(); toast(`Removed ${name}`); return; }
+  const card = e.target.closest(".pl-card"); if (card) plOpen(card.dataset.card);
+});
+plBoard.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest(".pl-card"); if (!card) return;
+  e.preventDefault(); plOpen(card.dataset.card);
+});
+// Dragging: drop on a column to move them there, over another card to put them just above it
+let PL_DRAG = null;
+plBoard.addEventListener("dragstart", e => {
+  const card = e.target.closest?.(".pl-card"); if (!card) return;
+  PL_DRAG = card.dataset.card; e.dataTransfer.effectAllowed = "move";
+  try { e.dataTransfer.setData("text/plain", card.querySelector("b")?.textContent || ""); } catch(_){}
+  requestAnimationFrame(() => card.classList.add("dragging"));
+});
+plBoard.addEventListener("dragend", () => { PL_DRAG = null; plBoard.querySelectorAll(".dragging, .over").forEach(x => x.classList.remove("dragging", "over")); });
+plBoard.addEventListener("dragover", e => {
+  if (!PL_DRAG) return;
+  const col = e.target.closest(".pl-col"); if (!col) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "move";
+  plBoard.querySelectorAll(".pl-col.over").forEach(x => { if (x !== col) x.classList.remove("over"); });
+  col.classList.add("over");
+});
+plBoard.addEventListener("dragleave", e => { const col = e.target.closest(".pl-col"); if (col && !col.contains(e.relatedTarget)) col.classList.remove("over"); });
+plBoard.addEventListener("drop", e => {
+  const col = e.target.closest(".pl-col"); if (!PL_DRAG || !col) return;
+  e.preventDefault();
+  const c = plJob(PL_JOB).cards.find(x => x.id === PL_DRAG); if (!c) return;
+  const before = [...col.querySelectorAll(".pl-card")].find(el => el.dataset.card !== c.id && e.clientY < el.getBoundingClientRect().top + el.offsetHeight / 2);
+  const from = c.stage, logged = plMove(PL_JOB, c, col.dataset.stage, before?.dataset.card);
+  PL_DRAG = null; plRender(); plMovedToast(c, PL_JOB, from, logged);
+});
+
+/* ---------- One candidate's record ---------- */
+const pr = $("#pr");
+let PR = null;   // { key, id } of the card that's open
+const prCard = () => PR ? (PIPE.jobs[PR.key]?.cards || []).find(c => c.id === PR.id) || null : null;
+function plOpen(id){
+  PR = { key:PL_JOB, id }; if (!prCard()) return;
+  const del = $("#pr-del"); del.dataset.armed = ""; del.textContent = "Remove from pipeline";
+  prRender();
+  if (!pr.open){ if (DEMO) pr.show(); else pr.showModal(); $("#pr-body").querySelectorAll("textarea.pr-grow").forEach(ciGrow); }
+  pr.scrollTop = 0;
+}
+// The feedback questions: the stage they're in now first, then (if shown) the other stages they've been through, latest first.
+// Every stage has the candidate's side and the client's side, and only one of all of them is open at a time
+function prFields(c, stages){
+  const pre = (sid, list) => list.map(f => ({ ...f, ...(f.id ? { id:`${sid}_${f.id}` } : {}), ...(f.group ? { group:{ ...f.group, id:`${sid}_${f.group.id}` } } : {}) }));
+  const block = (s, now) => {
+    const Q = PL_Q[s.kind], hh = c.hist[s.id] || {};
+    const note = now ? "Current stage" : hh.done ? `Interview ${plDay(hh.done)}` : hh.in ? `Reached ${plDay(hh.in)}` : "";
+    return [{ type:"html", html:`<h4 class="pr-stage-h${now ? " now" : ""}">${esc(s.name)}${note ? ` <small>${esc(note)}</small>` : ""}</h4>` },
+      { type:"panel", id:`${s.id}_cand`, q:"Candidate feedback" }, ...pre(s.id, Q.cand),
+      { type:"panel", id:`${s.id}_client`, q:"Client feedback" }, ...pre(s.id, Q.client), { type:"endpanel" }];
+  };
+  const cur = stages.find(s => s.id === c.stage) || stages[0], out = block(cur, true);
+  if (c.showPrev) stages.filter(s => s.id !== cur.id && c.hist[s.id]).reverse().forEach(s => out.push(...block(s, false)));
+  return out;
+}
+function prRender(){
+  const c = prCard(); if (!c){ if (pr.open) pr.close(); return; }
+  const key = PR.key, stages = plStages(key), st = stages.find(s => s.id === c.stage) || stages[0], h = c.hist[st.id] || (c.hist[st.id] = {});
+  const j = pipeline().byJob.get(key), days = daysSince(c.since || h.in || c.added);
+  $("#pr-h").textContent = c.name || "Candidate";
+  $("#pr-sub").textContent = [j && jobLabel(j), `${st.name}${days == null ? "" : days === 0 ? ", since today" : `, ${days} day${days === 1 ? "" : "s"}`}`, c.added && `submitted ${plDay(c.added)}`].filter(Boolean).join(" \u00B7 ");
+  const past = stages.filter(s => s.iv && s.id !== st.id && c.hist[s.id] && (c.hist[s.id].done || c.hist[s.id].iv));
+  const txt = (k, label, ph = "") => `<div class="field"><label for="pr-${k}">${label}</label><input type="text" id="pr-${k}" data-c="${k}" value="${esc(c[k] || "")}"${ph ? ` placeholder="${esc(ph)}"` : ""} autocomplete="off"></div>`;
+  $("#pr-body").innerHTML = `
+    <div class="jr-sec" style="margin-top:12px">
+      <div class="jr-2">
+        ${txt("name", "Name")}
+        <div class="field"><label for="pr-stage">Stage</label><select id="pr-stage">${stages.map(s => `<option value="${s.id}"${s.id === st.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
+      </div>
+    </div>
+    <div class="jr-sec">
+      <h3>Interviews</h3>
+      ${st.iv ? `<div class="field pr-next"><label for="pr-iv">Next interview: ${esc(st.name)}, date and time</label><input type="datetime-local" id="pr-iv" value="${esc(h.iv || "")}">${h.iv && h.iv < plNow() ? `<span class="hint">That time has passed. Once you have the feedback, drag them on: the interview gets logged as done.</span>` : ""}</div>`
+        : `<p class="jr-meta" style="margin:0">${st.id === "submitted" ? "When the client asks to interview them, move them to Initial Request and book the date and time here." : "No interview to book at this stage."}</p>`}
+      ${past.length ? `<div class="pr-hist"><span class="lbl">Completed interviews</span>${past.map(s => { const x = c.hist[s.id]; return `<div class="pr-hist-row"><span><b>${esc(s.name)}</b>${x.iv ? `<small>Booked for ${esc(plWhen(x.iv))}</small>` : ""}</span><label class="sr" for="pr-done-${s.id}">${esc(s.name)} interview done on</label><input type="date" id="pr-done-${s.id}" data-done="${s.id}" value="${esc(x.done || "")}" title="The day it happened"></div>`; }).join("")}</div>`
+        : `<p class="jr-meta">Each interview they finish is kept here with its date as they move on.</p>`}
+    </div>
+    <div class="jr-sec">
+      <h3>Candidate details</h3>
+      <div class="jr-2">
+        ${txt("title", "Current title")}${txt("employer", "Current employer")}${txt("location", "Location")}${txt("salary", "Salary expectation")}
+      </div>
+      <div class="field" style="margin-top:10px"><label for="pr-otherIv">Other places they're interviewing</label><textarea id="pr-otherIv" class="pr-grow" data-c="otherIv" rows="2" placeholder="Company and stage, one per line">${esc(c.otherIv || "")}</textarea></div>
+      <div class="field" style="margin-top:10px">${`<label for="pr-rank">Where this opportunity ranks for them</label><input type="text" id="pr-rank" data-c="rank" value="${esc(c.rank || "")}" placeholder="e.g. 1st of 3" autocomplete="off">`}</div>
+      <div class="field" style="margin-top:10px"><label for="pr-resume">Resume</label><textarea id="pr-resume" class="pr-resume" data-c="resume" rows="6" placeholder="Paste their resume">${esc(c.resume || "")}</textarea></div>
+    </div>`;
+  if (pr.open) $("#pr-body").querySelectorAll("textarea.pr-grow").forEach(ciGrow);   // a closed dialog has no size to measure yet
+  prNotes(c, stages);
+}
+function prNotes(c, stages){
+  NOTE_PAGES.pipe.fields = prFields(c, stages); NOTES.pipe = c.notes || (c.notes = {});
+  renderNotes("pipe");
+  const n = stages.filter(s => s.id !== c.stage && c.hist[s.id]).length, b = $("#pr-prev");
+  b.hidden = !n; b.textContent = c.showPrev ? "Hide earlier stages" : `Show earlier stages (${n})`; b.setAttribute("aria-expanded", String(!!c.showPrev));
+}
+NOTE_PAGES.pipe = { key:"md.pipe", host:"#pr-notes", fields:[], save:plSave };
+NOTES.pipe = {};
+wireNotes("pipe");
+$("#pr-body").addEventListener("input", e => {
+  const el = e.target.closest("[data-c]"), c = prCard(); if (!el || !c) return;
+  c[el.dataset.c] = el.value; plSave();
+  if (el.dataset.c === "name") $("#pr-h").textContent = el.value.trim() || "Candidate";
+  if (el.classList.contains("pr-grow")) ciGrow(el);
+});
+$("#pr-body").addEventListener("change", e => {
+  const c = prCard(); if (!c) return;
+  const t = e.target;
+  if (t.id === "pr-stage"){ const from = c.stage, logged = plMove(PR.key, c, t.value); prRender(); plRender(); plMovedToast(c, PR.key, from, logged); $("#pr-stage")?.focus(); return; }
+  if (t.id === "pr-iv"){ (c.hist[c.stage] = c.hist[c.stage] || {}).iv = t.value; plSave(); plRender(); if (t.value) toast(`Interview booked for ${plWhen(t.value)}`); return; }
+  if (t.dataset.done){ const x = c.hist[t.dataset.done] = c.hist[t.dataset.done] || {}; if (t.value) x.done = t.value; else delete x.done; plSave(); }
+});
+$("#pr-prev").addEventListener("click", () => { const c = prCard(); if (!c) return; c.showPrev = !c.showPrev; plSave(); prNotes(c, plStages(PR.key)); });
+$("#pr-copy").addEventListener("click", async () => {
+  const c = prCard(); if (!c) return;
+  const use = c.notes?._open || c.notes?._use, blocks = use ? notesBlocks("pipe") : [];
+  if (!blocks.length){ toast(use ? "Nothing in that section yet" : "Open a feedback section first"); return; }
+  const [sid, side] = use.split("_");
+  blocks.unshift([{ h:`${c.name || "Candidate"}: ${plStageName(PR.key, sid)}, ${side === "client" ? "client" : "candidate"} feedback`, sec:true }]);
+  const ok = await copyRich(blocksHTML(blocks), blocksText(blocks));
+  toast(ok ? "Notes copied. Paste them into the CRM." : "Copy was blocked by this browser.");
+});
+$("#pr-del").addEventListener("click", e => {
+  const b = e.currentTarget, c = prCard(); if (!c) return;
+  if (b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Confirm remove"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Remove from pipeline"; }, 3000); return; }
+  const J = plJob(PR.key); J.cards = J.cards.filter(x => x !== c); plSave();
+  pr.close(); toast(`${c.name || "Candidate"} removed from the pipeline. ${MAC ? "\u2318Z" : "Ctrl+Z"} brings them back`);
+});
+$("#pr-close").addEventListener("click", () => pr.close());
+$("#pr-done").addEventListener("click", () => pr.close());
+pr.addEventListener("click", e => { if (e.target === pr) pr.close(); });
+pr.addEventListener("close", () => { PR = null; if (!$("#view-pipe").hidden) plRender(); });
+// After Cmd+Z: read the board back and redraw it, and the open record if it's still there
+function plAfterUndo(){
+  if (pr.open){ if (prCard()) prRender(); else pr.close(); }
+  if (!$("#view-pipe").hidden) plRender();
+}
+
 /* ---------- Pick a pulled job: its description and About section go into RIG and Candidate Match in one go ---------- */
 function fillJobPicks(){
   const els = document.querySelectorAll("select.job-pick"); if (!els.length) return;
@@ -10615,9 +11039,10 @@ function loadJobDocs(key, from){
   if (!j.jd && !j.about){
     fillJobPicks();
     toast("No job description saved on that one yet. Paste it into the job's record, then pick it again.");
-    openJob(key); setTimeout(() => $("#jr-about")?.focus(), 120);
+    openJob(key); setTimeout(() => $("#jr-docs")?.hidden ? $("#jr-status")?.focus() : $("#jr-about")?.focus(), 120);
     return;
   }
+  B.geo = j.city || (B.job ? "" : B.geo);   // The job's city fills RIG's location; a city left over from another picked job goes
   B.job = key; B.role = j.position || B.role; B.jd = j.jd || ""; B.about = j.about || ""; B.example = false;
   saveB(); syncInputsFromB(); updateCopyBtn();
   syncMatchJd(); if (typeof refreshAfterResume === "function" && from === "match") refreshAfterResume();
@@ -10904,7 +11329,7 @@ $("#m-reorder").addEventListener("click", () => {
    ========================================================= */
 const UNDO = { back:[], fwd:[], g:null, cut:true, act:0, quiet:0, live:false, nativeAt:0 };
 // What isn't a decision: who's signed in, which page or fold is open, sort order, alerts, the news cache, the look
-const UNDO_SKIP = new Set(["md.user", "md.met", "md.voice", "md.view", "md.fold", "md.jobsort", "md.alerted", "md.news", "md.backup", "md.mi.open", "md.astro", "md.astro.fire", "md.thirdeye"]);
+const UNDO_SKIP = new Set(["md.user", "md.met", "md.voice", "md.view", "md.fold", "md.jobsort", "md.alerted", "md.news", "md.backup", "md.mi.open", "md.astro", "md.astro.fire", "md.thirdeye", "md.pipejob"]);
 const UNDO_NAME = { "md.jobstat":"the status change", "md.jobclosed":"the status change", "md.jobedit":"the job change", "md.todos":"the to-do change", "md.daily":"the to-do tick", "md.skip":"Not today",
   "md.import":"the sheet change", "md.log":"the saved entry change", "md.entry":"the Middleton form change", "md.kpi":"the KPI change", "md.meet":"the calendar change", "md.checkin":"the Check In change",
   "md.terms":"the Terms change", "md.source":"the Candidate Sourcing change", "md.match":"the Candidate Match change", "md.boolean":"the RIG change", "md.rules":"the Boolean rules change",
@@ -10912,6 +11337,7 @@ const UNDO_NAME = { "md.jobstat":"the status change", "md.jobclosed":"the status
   "md.screen":"the screening call change", "md.touch":"the call list change", "md.callnext":"the call list change", "md.bigwheel":"the Big Wheel change", "md.candgone":"the candidate removal",
   "md.jobnotdup":"the duplicate choice", "md.llm":"the AI choice", "@jr":"the edit in this job record" };
 for (const k in NOTE_PAGES) UNDO_NAME[NOTE_PAGES[k].key] = "the notes change";
+UNDO_NAME["md.pipe"] = "the Pipeline change";
 const rawGet = k => DEMO ? (DEMO_MEM.has(k) ? JSON.stringify(DEMO_MEM.get(k)) : null) : localStorage.getItem(k);
 const rawSet = (k, v) => { if (DEMO){ if (v == null) DEMO_MEM.delete(k); else DEMO_MEM.set(k, JSON.parse(v)); } else { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(_){} } };
 // Something the person did just now, so the saves that follow are theirs (not a timer, a render or a page load)
@@ -10983,6 +11409,7 @@ function undoLoad(k){
     case "md.terms": TERMS = v || []; break;
     case "md.screen": fresh(SCR, { q:"", t:"", jd:"", cv:"", open:false, asked:[] }); break;
     case "md.llm": LLM_ID = LLMS[v] ? v : "copilot"; break;
+    case "md.pipe": PIPE = plLoad(v); break;
     default: for (const p in NOTE_PAGES) if (NOTE_PAGES[p].key === k) NOTES[p] = v || {};
   }
 }
@@ -10990,7 +11417,8 @@ function undoRedraw(){
   const f = document.activeElement, id = f?.id, at = f && "selectionStart" in f ? [f.selectionStart, f.selectionEnd] : null;
   syncInputsFromB(); updateCopyBtn();
   renderEntryForm(); renderLog(); renderMatch();
-  for (const p in NOTE_PAGES) renderNotes(p);
+  for (const p in NOTE_PAGES) if (p !== "pipe") renderNotes(p);
+  plAfterUndo();
   renderStalk();
   scrQ.value = SCR.q; scrT.value = SCR.t; scrJd.value = SCR.jd; scrCv.value = SCR.cv; setScrOpen(!!SCR.open); renderScreen();
   applyLLM();
@@ -11054,7 +11482,7 @@ if (E.num == null) E.num = nextNum();
 pipeline().jobs.filter(j => isClosed(j.status) && !CLOSED[looseKey(j.company, j.position)]?.[j.opening - 1]).forEach(j => markClosure(j.key, true));
 renderEntryForm(); renderLog();
 renderMatch();
-renderNotes("notes"); renderNotes("spec"); renderNotes("post");
+renderNotes("notes"); renderNotes("spec");
 renderStalk();
 if (DEMO) demoStart(); else showGate();
 
