@@ -6239,12 +6239,14 @@ async function ciCopy(){
 }
 $("#d-ci-copy").addEventListener("click", ciCopy);
 
-/* CVs sent this week, Monday on: everyone added to Pipeline, plus anyone ticked Submitted in Candidate Sourcing who isn't on a board yet */
+/* CVs sent this week, Monday on: everyone added to Pipeline, plus anyone ticked Submitted in Candidate Sourcing who isn't on a board yet.
+   Taking someone off a board, or deleting the job, takes them off the count too. */
 const CV_GOAL = 5;
 function cvWeek(){
   const sent = new Map(), mon = isoMonday(isoToday());
-  for (const [k, J] of Object.entries(PIPE.jobs)) J.cards.forEach(c => sent.set(k + "::" + (norm(c.name) || c.id), c.added));
-  SO.rows.forEach(r => { const id = r.job + "::" + (norm(r.name) || r.id); if (r.submitted && r.subAt && !sent.has(id)) sent.set(id, r.subAt); });
+  const gone = k => JOBEDIT[k]?.deleted, linked = new Set();
+  for (const [k, J] of Object.entries(PIPE.jobs)) if (!gone(k)) J.cards.forEach(c => { sent.set(k + "::" + (norm(c.name) || c.id), c.added); if (c.so) linked.add(c.so); });
+  SO.rows.forEach(r => { const id = r.job + "::" + (norm(r.name) || r.id); if (r.submitted && r.subAt && !r.cvOff && !gone(r.job) && !linked.has(r.id) && !sent.has(id)) sent.set(id, r.subAt); });
   return [...sent.values()].filter(d => d >= mon && d <= isoToday()).length;
 }
 function renderCvs(){
@@ -7213,7 +7215,7 @@ $("#so-recs").addEventListener("input", e => {
   if (!t && !b) return;
   const r = soRowOf(e.target); if (!r) return;
   if (b) r[b.dataset.b] = b.checked;
-  if (b?.dataset.b === "submitted"){ if (b.checked) r.subAt = isoToday(); else delete r.subAt; }
+  if (b?.dataset.b === "submitted"){ delete r.cvOff; if (b.checked) r.subAt = isoToday(); else delete r.subAt; }
   if (t){
     if (t.dataset.t === "phone" && t.selectionStart === t.value.length) t.value = phoneAsTyped(t.value);
     r[t.dataset.t] = t.value;
@@ -8330,7 +8332,7 @@ const KB = [
   { k:/agency|ad stalk|end client|real client|who.*client/, a:"Ad Stalk: paste the agency's ad and I'll hand off a research prompt to find the end client. Then send the company and position to the Middleton Method.", act:{ label:"Open Ad Stalk", view:"stalk" } },
   { k:/news|funding|form ?d|raised|investor|funded/, a:"Medtech news and new money are at the bottom of the Dashboard, with a prompt that checks FormDs.com and SEC Form D filings for who's likely to hire.", act:{ label:"Show me", view:"dashboard", scroll:"#d-fund" } },
   { k:/terms ?(%|percent)|\bfees?\b|billing|salary expectation/, a:"Each pulled job's record has a Terms % box. Put a salary expectation on the candidates in its Pipeline and I'll work out what it should bill, as a range when they differ. That's the figure at the end of each line in your Manager Check In.", act:{ label:"Open Pipeline", view:"pipe" } },
-  { k:/\bcvs?\b.*(week|sent|count|many)|how many.*\bcvs?\b/, a:"The five circles under the clock on the Dashboard count the CVs you've sent since Monday: everyone added to Pipeline or ticked Submitted in Candidate Sourcing.", act:{ label:"Open the Dashboard", view:"dashboard", scroll:"#d-top" } },
+  { k:/\bcvs?\b.*(week|sent|count|many)|how many.*\bcvs?\b/, a:"The five circles under the clock on the Dashboard count the CVs you've sent since Monday: everyone added to Pipeline or ticked Submitted in Candidate Sourcing. Remove someone from Pipeline and they come off the count.", act:{ label:"Open the Dashboard", view:"dashboard", scroll:"#d-top" } },
   { k:/bullhorn|terms/, a:"Bullhorn Checked and Terms are the two boxes next to Entry # on the Middleton Method form. Bullhorn has to be ticked before an entry saves.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/middleton|save.*entry|log (a|the) (job|entry)|copy for excel/, a:"Middleton Method: log the company, position and hiring managers, save it, then copy it from Saved entries straight into your sheet.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/status|filled|unavailable|mark.*pulled|coworker|rejected|closed lost/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, Pulled by Coworker, Company Rejected, Closed Won, Closed Lost (filled by a candidate you didn't introduce), Filled / unavailable, or No job ATM / Big Wheel.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
@@ -10991,7 +10993,8 @@ function plAdd(name){
   if (isPhoneName(name)){ toast("That's a phone number, not a name."); el.select(); return; }
   const J = plJob(PL_JOB);
   if (J.cards.some(c => norm(c.name) === norm(name))){ toast(`${name} is already on this board`); return; }
-  const card = plNewCard(name), so = SO.rows.find(r => r.job === PL_JOB && r.submitted && r.subAt && norm(r.name) === norm(name));
+  const card = plNewCard(name), rows = SO.rows.filter(r => r.job === PL_JOB && norm(r.name) === norm(name)), so = rows.find(r => r.submitted && r.subAt);
+  if (rows.length) card.so = (so || rows[0]).id;   // Still the same person if the name's changed later
   if (so) card.added = card.since = card.hist.submitted.in = so.subAt;   // Sent the day it was ticked in Candidate Sourcing
   J.cards.push(card); plSave(); el.value = ""; plRender();
   toast(`${name} added to Submitted`);
@@ -11159,6 +11162,9 @@ $("#pr-del").addEventListener("click", e => {
   const b = e.currentTarget, c = prCard(); if (!c) return;
   if (b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Confirm remove"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Remove from pipeline"; }, 3000); return; }
   const J = plJob(PR.key); J.cards = J.cards.filter(x => x !== c); plSave();
+  // Off the week's CV count as well, even if they're ticked Submitted in Candidate Sourcing. Ticking it again counts them again
+  const rows = SO.rows.filter(r => r.subAt && r.job === PR.key && (r.id === c.so || (norm(c.name) && norm(r.name) === norm(c.name))));
+  if (rows.length){ rows.forEach(r => { r.cvOff = true; }); saveSo(); }
   pr.close(); toast(`${c.name || "Candidate"} removed from the pipeline. ${MAC ? "\u2318Z" : "Ctrl+Z"} brings them back`);
 });
 $("#pr-close").addEventListener("click", () => pr.close());
