@@ -48,6 +48,8 @@ Sample lines:
 - **Morning brief:** who needs a call today, which jobs have gone quiet, which managers replied, and the one thing that matters most.
 - **Pipeline age:** the five oldest and five newest jobs, and how many days since each was last touched.
 - **Manager responses:** positive, neutral and negative, and how long ago each came in. Positives get chased first.
+- **Monday check in:** at 8am she has the email to the manager written from Pipeline: every pulled job, who's at what stage, and what it should bill (Terms % x expected salary). It's copied into Outlook, never sent by her.
+- **CVs sent:** five circles under the clock, a week's minimum of five.
 - **End of day:** log the KPIs. She shows the trend and names the weakest link. The daily targets (Monday to Friday, all minimums):
   - Calls: 30, with 5 of them before 9am
   - Emails to managers: 30

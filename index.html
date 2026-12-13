@@ -111,7 +111,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .field .opt{font-weight:500}
 .field label .q{font-family:var(--f-mono);color:var(--muted);font-weight:500;margin-right:4px}
 .field .hint{font-size:12px;color:var(--muted)}
-input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],input[type=search],textarea{
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=search],textarea{
   width:100%;background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;min-width:0}
 input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 textarea{resize:vertical;min-height:200px;line-height:1.45;font-size:14px}
@@ -121,7 +121,7 @@ textarea.short{min-height:96px;font-family:var(--f-mono);font-size:13px}
 .s-test{margin-top:14px}
 #s-test-note{display:block;margin:4px 0 0 26px;font-size:12.5px;line-height:1.45;color:var(--muted)}
 #view-stalk.testing .qs .field:has(#s-agency),#view-stalk.testing .qs .field:has(#s-date){opacity:.4}
-input[type=date],input[type=time]{color-scheme:dark}
+input[type=date],input[type=time],input[type=datetime-local]{color-scheme:dark}
 .lede{margin:0;font-size:13.5px;color:var(--muted);max-width:62ch}
 a.btn{text-decoration:none;color:inherit}
 a.btn.primary{color:var(--accent-ink)}
@@ -577,21 +577,35 @@ select.st-won{background-color:#15803D !important;border-color:#15803D !importan
 select.st-filled option,select.st-coworker option,select.st-rejected option,select.st-won option,select.st-lost option{background:var(--surface);color:var(--ink);font-weight:400}
 .table-scroll{overflow-x:auto;position:relative}
 .dash-empty{border:1px dashed var(--line-strong);border-radius:8px;padding:14px;font-size:13px;color:var(--muted)}
-.ci-head,.ci-row{display:grid;grid-template-columns:72px 1.1fr 1.2fr 1.1fr 1.4fr 1.6fr 52px;gap:8px;align-items:start}
-.ci-head{font-size:13px;font-weight:600;margin-bottom:6px}
-.ci-list{display:grid;gap:8px}
-.ci-row label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ci-row textarea{min-height:0;resize:none;overflow:hidden;display:block;font-size:15px;line-height:1.5}
-.ci-rm{justify-content:center;padding:9px 0;width:100%;font-size:13px}
-.ci-rm.armed{color:var(--not)}
-@media (max-width:960px){
-  .ci-head{display:none}
-  .ci-list{gap:12px}
-  .ci-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
-  .ci-row label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-  .ci-row .field:nth-of-type(n+5){grid-column:1/-1}
-  .ci-rm{grid-column:1/-1;justify-self:end;width:auto;padding-inline:10px}
-}
+.ci-mail{font-family:Aptos,Calibri,var(--f-body,system-ui),sans-serif;font-size:12pt;line-height:1.4;background:var(--field);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;padding:16px 18px;outline:none;overflow-wrap:anywhere}
+.ci-mail:focus{border-color:var(--accent)}
+.ci-mail p{margin:0;min-height:1.4em}
+.ci-mail ul{margin:0;padding-left:28px;list-style:disc}
+.ci-mail li::marker{color:inherit}
+.ci-miss{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.ci-miss .jr-chip{cursor:pointer;color:var(--ink);font:inherit;font-size:12.5px;padding:4px 10px}
+.ci-miss .jr-chip:hover,.ci-miss .jr-chip:focus-visible{border-color:var(--accent)}
+/* CVs sent this week: five to hit. Yellow as they fill, green once all five are in, the same in every look */
+.cv-week{display:grid;gap:5px;justify-items:end;margin-top:10px}
+.cv-dots{display:flex;gap:7px;align-items:center}
+.cv-dots i{width:17px;height:17px;border-radius:50%;border:2px solid var(--line-strong);transition:background-color .3s,border-color .3s}
+.cv-dots i.on{background:#FFDC00;border-color:#FFDC00;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cv-dots.full i.on{background:#22C55E;border-color:#22C55E}
+.cv-dots em{font-style:normal;font-weight:700;font-size:15px;color:var(--good);margin-left:1px}
+.d-clock .cv-week small{font-size:12px;color:var(--muted)}
+@media (max-width:620px){.cv-week{justify-items:start}}
+/* Terms % and what a job should bill */
+.fee-pct{max-width:200px}
+.fee-list{display:grid;margin-top:12px}
+.fee-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) 150px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.fee-row b,.fee-row small{display:block;overflow-wrap:anywhere}
+.fee-row small{font-size:12px;color:var(--muted)}
+.fee-row output{text-align:right;font-variant-numeric:tabular-nums}
+.fee-total{margin:10px 0 0;font-size:14px}
+.pl-bill{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.pl-bill b{color:var(--ink)}
+.pl-card .pay{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pr-onsite{margin-top:8px}
 
 /* Middleton: the pasted-sheet reader */
 .mi{margin-bottom:24px;background:var(--surface)}
@@ -730,8 +744,7 @@ button.tile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .mi-x.armed{color:var(--not);font-size:12.5px}
 .mi-cand .mi-cand-job{display:flex;align-items:start;gap:6px}
 .mi-cand-job i{flex:1;min-width:0;font-style:normal}
-/* Check In saved tag, set-aside to-dos, pinned newsletter */
-.ci-saved{grid-column:2/-1;margin-top:-4px;font-size:12px;color:var(--good)}
+/* Set-aside to-dos, pinned newsletter */
 /* When the list itself is narrow (the demo's page window, a small laptop) the buttons drop under the words, so the names stay readable */
 #d-todo{container-type:inline-size}
 @container (max-width:520px){.todo li{grid-template-columns:24px minmax(0,1fr)}.todo .why,.todo .t,.todo .acts{grid-column:2}.todo .acts{justify-content:flex-start}}
@@ -911,7 +924,7 @@ body:not(.demo).at-home .piper-dock,.hero-up .piper-dock{opacity:0;visibility:hi
 .kw-h,.age-h,.mi-group-h{font-family:var(--f-mono);letter-spacing:.14em}
 
 /* Fields */
-input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],input[type=search],textarea,select{background:var(--field);border-color:rgba(255,220,0,.17);border-radius:3px}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=search],textarea,select{background:var(--field);border-color:rgba(255,220,0,.17);border-radius:3px}
 input:hover:not(:focus),textarea:hover:not(:focus),select:hover:not(:focus){border-color:rgba(255,220,0,.3)}
 input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,220,0,.13),0 0 20px -6px rgba(255,216,0,.55)}
 .field label,.field .lbl{color:#E9E6DC}
@@ -996,7 +1009,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .spec-toggle{border-radius:22px}
 
 /* Fields: dark glass wells */
-input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],input[type=search],textarea,select{border-radius:12px;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=search],textarea,select{border-radius:12px;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
 input:focus,textarea:focus,select:focus{background:rgba(0,0,0,.42);border-color:rgba(255,228,77,.75);box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 0 0 4px rgba(255,220,0,.12),0 0 22px -6px rgba(255,216,0,.55)}
 .add-term{border-radius:10px}
 .terms-box input,.opt input,.check input,.mi-list input[type=checkbox],.toggle input{border-radius:6px}
@@ -1293,11 +1306,11 @@ html.third-eye ::selection{background:#1238E8;color:#fff}
 .third-eye .scr-q li{background:linear-gradient(90deg,var(--accent-soft),transparent 60%),#fff;border-color:var(--line)}
 .third-eye .scr-q li::before{background:var(--accent);box-shadow:none}
 .third-eye .field label,.third-eye .field .lbl{color:var(--ink)}
-.third-eye input[type=date],.third-eye input[type=time]{color-scheme:light}
+.third-eye input[type=date],.third-eye input[type=time],.third-eye input[type=datetime-local]{color-scheme:light}
 .third-eye ::placeholder{color:#6A6F90}
 
 /* Fields and buttons */
-.third-eye input[type=text],.third-eye input[type=email],.third-eye input[type=tel],.third-eye input[type=url],.third-eye input[type=number],.third-eye input[type=date],.third-eye input[type=time],.third-eye input[type=search],.third-eye textarea,.third-eye select{background:#fff;border-color:var(--line-strong);box-shadow:inset 0 1px 2px rgba(10,14,51,.08)}
+.third-eye input[type=text],.third-eye input[type=email],.third-eye input[type=tel],.third-eye input[type=url],.third-eye input[type=number],.third-eye input[type=date],.third-eye input[type=time],.third-eye input[type=datetime-local],.third-eye input[type=search],.third-eye textarea,.third-eye select{background:#fff;border-color:var(--line-strong);box-shadow:inset 0 1px 2px rgba(10,14,51,.08)}
 .third-eye input:hover:not(:focus),.third-eye textarea:hover:not(:focus),.third-eye select:hover:not(:focus){border-color:var(--accent)}
 .third-eye input:focus,.third-eye textarea:focus,.third-eye select:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .third-eye .btn{background:#fff;border-color:var(--line-strong);box-shadow:0 4px 12px -8px rgba(10,14,51,.6)}
@@ -1586,9 +1599,9 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
 .astro .panel:nth-child(3n),.astro .tile:nth-child(3n){--gold:#FF9B73;--gold-hot:#FF9B73;--gold-line:rgba(255,155,115,.34)}
 .astro .todo,.astro .log-list,.astro .mi-group,.astro .mgr,.astro .kpi,.astro .tier,.astro .resp-counts div,.astro .mi-cand{background:rgba(255,215,160,.045)}
 /* Fields are wells you drop text into; focus warms them from inside */
-.astro input[type=text],.astro input[type=email],.astro input[type=tel],.astro input[type=url],.astro input[type=number],.astro input[type=date],.astro input[type=time],.astro input[type=search],.astro textarea,.astro select{background:var(--field);border-color:rgba(250,212,155,.2);border-radius:14px;box-shadow:inset 0 3px 7px rgba(0,0,0,.65)}
+.astro input[type=text],.astro input[type=email],.astro input[type=tel],.astro input[type=url],.astro input[type=number],.astro input[type=date],.astro input[type=time],.astro input[type=datetime-local],.astro input[type=search],.astro textarea,.astro select{background:var(--field);border-color:rgba(250,212,155,.2);border-radius:14px;box-shadow:inset 0 3px 7px rgba(0,0,0,.65)}
 .astro input:focus,.astro textarea:focus,.astro select:focus{background:#1D0D07;border-color:var(--accent);box-shadow:inset 0 3px 7px rgba(0,0,0,.5),0 0 0 3px rgba(247,161,52,.2)}
-.astro input[type=date],.astro input[type=time]{color-scheme:dark}
+.astro input[type=date],.astro input[type=time],.astro input[type=datetime-local]{color-scheme:dark}
 .astro ::placeholder{color:#A18A6E}
 /* Buttons give under the finger, slowly */
 .astro .btn{border-radius:999px;background:rgba(255,215,160,.07);border-color:var(--line-strong);box-shadow:inset 0 1px 0 rgba(255,235,205,.12),0 3px 6px -2px rgba(8,2,0,.8);transition:transform .45s cubic-bezier(.25,1.7,.45,1),background .2s,border-color .2s,box-shadow .2s}
@@ -1877,6 +1890,7 @@ html.astro ::selection{background:#F7A134;color:#2A1208}
   .pl-board{grid-auto-columns:82vw;scroll-snap-type:x mandatory}
   .pl-col{scroll-snap-align:start;max-height:none}
 }
+@media (max-width:620px){.fee-row{grid-template-columns:minmax(0,1fr) auto}.fee-row > :nth-child(2){grid-column:1/-1;grid-row:2}}
 /* The candidate's record */
 .pick.jr.pr{width:min(860px,calc(100% - 32px))}
 .pr .pick-sub{margin-bottom:0}
@@ -1986,7 +2000,7 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
           <h1 id="d-hello">Dashboard</h1>
           <p id="d-date"></p>
         </div>
-        <div class="d-clock"><b id="d-time"></b><span id="d-day"></span></div>
+        <div class="d-clock"><b id="d-time"></b><span id="d-day"></span><div class="cv-week" id="d-cv"></div></div>
       </div>
       <div class="dash">
         <div class="c12 tiles" id="d-tiles"></div>
@@ -2032,14 +2046,13 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
         </div>
 
         <div class="panel c12" id="d-ci-panel" data-fold="ci">
-          <div class="card-h"><h2>Manager Check In</h2><small id="d-ci-sub">Your Monday email to your manager</small></div>
-          <div class="ci-head" aria-hidden="true"><span>#</span><span>Company name</span><span>Open position</span><span>Hiring manager name</span><span>Last point of contact</span><span>Next steps</span></div>
-          <div class="ci-list" id="d-ci"></div>
+          <div class="card-h"><h2>Manager Check In</h2><small id="d-ci-sub"></small></div>
+          <div id="d-ci-none" class="dash-empty" hidden>No pulled jobs yet. Mark a job Pulled in Every Job and it shows up here, ready for Monday.</div>
+          <div class="ci-mail" id="d-ci" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Monday email to your manager" spellcheck="true"></div>
+          <div class="ci-miss" id="d-ci-miss" hidden></div>
           <div class="row" style="margin-top:12px">
-            <button type="button" class="btn" id="d-ci-add">+ Add line</button>
+            <button type="button" class="btn" id="d-ci-fresh" hidden>Pull fresh from Pipeline</button>
             <span class="grow"></span>
-            <button type="button" class="btn ghost" id="d-ci-clear">Clear list</button>
-            <button type="button" class="btn" id="d-ci-save">Save entry</button>
             <button type="button" class="btn primary" id="d-ci-copy">Copy for Outlook</button>
           </div>
         </div>
@@ -2547,6 +2560,7 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
           <button type="button" class="btn" id="pl-stage-add" title="Adds another round between Second Round and Final, for this job only">+ Add interview stage</button>
         </div>
       </div>
+      <div class="pl-bill" id="pl-bill" hidden></div>
       <div class="pl-src" id="pl-src" hidden></div>
       <div class="pl-board" id="pl-board"></div>
       <details class="rules post-obj pl-obj">
@@ -2922,11 +2936,6 @@ if (DEMO){
   DEMO_MEM.set("md.touch", { [mail("Dana Whitfield")]:said("pos", 1, "Wants to see two resumes this week."), [mail("Renee Castillo")]:said("neu", 4, "Hiring's on hold until January."), [mail("Alicia Moreno")]:said("neg", 25, "Filled internally.") });
   DEMO_MEM.set("md.callnext", [mail("Hannah Lowe")]);
   DEMO_MEM.set("md.todos", [{ id:"demo", text:"Prep for the Northwind intake", day:back(0), done:false }, { id:"demo2", text:"Tidy up the old tabs in the sheet", day:back(0), done:false }]);
-  DEMO_MEM.set("md.checkin", [
-    { num:"1", company:"Northwind Therapeutics", position:"Director, Regulatory Affairs", manager:"Dana Whitfield", last:"Positive reply yesterday", next:"Intake call today, then send two resumes" },
-    { num:"2", company:"Harbor Point Diagnostics", position:"Quality Engineering Manager", manager:"Renee Castillo", last:"Spoke last week, on hold", next:"Check back in January" },
-    { num:"3", company:"Kestrel Pharma", position:"Supply Chain Manager", manager:"Hannah Lowe", last:"Voicemail on Friday", next:"Call before 9am" }
-  ]);
   DEMO_MEM.set("md.terms", ["Northwind Therapeutics, Inc.", "200 Harbor Way, Boston, MA", "25%", "Standard is fine", "Net 30 requested", "None", "Yes", "Dana Whitfield, " + mail("Dana Whitfield")]);
   const soon = new Date(now + 10 * 60e3), clock = x => `${String(x.getHours()).padStart(2, "0")}:${String(x.getMinutes()).padStart(2, "0")}`;
   DEMO_MEM.set("md.meet", [
@@ -2941,8 +2950,13 @@ if (DEMO){
   ] });
   // Pipeline: three people on Acme's board, one in each part of the process
   const card = (id, name, stage, title, employer, location, salary, otherIv, rank, hist, notes = {}) => ({ id, name, stage, added:hist.submitted.in, since:hist[stage].in, title, employer, location, salary, otherIv, rank, resume:"", hist, notes, showPrev:false });
+  const north = jk("Northwind Therapeutics", "Director, Regulatory Affairs"), dana = desk[0][2];
+  DEMO_MEM.set("md.jobedit", { [north]:{ company:"Northwind Therapeutics", position:"Director, Regulatory Affairs", link:"", terms:true, fee:"25", notes:"", about:"", jd:"", city:"Boston, MA", dates:[...dana.dates], candidates:["Sam Okafor"], managers:[dana] } });
   DEMO_MEM.set("md.pipejob", acme);
-  DEMO_MEM.set("md.pipe", { jobs:{ [acme]:{ extra:[], cards:[
+  DEMO_MEM.set("md.pipe", { jobs:{ [north]:{ extra:[], cards:[
+    card("demo4", "Jules Marin", "initial", "Associate Director, RA", "Fenway Biologics", "Waltham, MA", "$210k base", "", "", { submitted:{ in:back(0) }, initial:{ in:back(0), iv:back(-3) + "T13:00" } }),
+    card("demo5", "Noor Haddad", "second", "Director, RA", "Tessera Medical", "Boston, MA", "$225k base", "", "", { submitted:{ in:back(9) }, initial:{ in:back(7), done:back(3) }, second:{ in:back(3) } })
+  ] }, [acme]:{ extra:[], cards:[
     card("demo1", "Sam Okafor", "submitted", "Senior QA Specialist", "Northbeam Therapeutics", "Quincy, MA", "$150k base", "", "", { submitted:{ in:back(1) } }),
     card("demo2", "Riley Chen", "initial", "QA Manager", "Halcyon Bio", "Cambridge, MA", "$165k base plus bonus", "Vertex, second round", "1st of 2", { submitted:{ in:back(8) }, initial:{ in:back(3), iv:back(0) + "T09:00" } },
       { initial_cirLike:"The biologics pipeline and the size of the team.", initial_kirLike:"Eleven years of biologics QA, hosted two FDA inspections." }),
@@ -5730,7 +5744,7 @@ function pipeline(){
     const lk = openKey(j.company, j.position, opening), held = loose.get(lk);
     if (held && held !== k){ alias.set(k, held); k = held; } else loose.set(lk, k);
     let r = jobs.get(k);
-    if (!r){ r = { key:k, opening, company:String(j.company || "").trim(), position:String(j.position || "").trim(), link:"", terms:false, notes:e?.notes || "", about:e?.about || "", jd:e?.jd || "", city:e?.city || "", mgrs:new Set(), rawM:new Map(), cands:new Set(), dates:new Set(), src:new Set(), sourced:[] }; jobs.set(k, r); }
+    if (!r){ r = { key:k, opening, company:String(j.company || "").trim(), position:String(j.position || "").trim(), link:"", terms:false, notes:e?.notes || "", about:e?.about || "", jd:e?.jd || "", city:e?.city || "", fee:e?.fee || "", mgrs:new Set(), rawM:new Map(), cands:new Set(), dates:new Set(), src:new Set(), sourced:[] }; jobs.set(k, r); }
     r.src.add(src);
     if (!r.locked){ if (!r.link && j.link) r.link = j.link; if (j.terms) r.terms = true; }
     if (own) r.locked = true;
@@ -6074,6 +6088,7 @@ function renderDash(){
   if (!$("#d-resp-date").value) $("#d-resp-date").value = isoToday();
   $("#d-mgr-list").innerHTML = P.mgrs.map(m => `<option value="${esc(mgrLabel(m) + (m.company ? " \u2014 " + m.company : ""))}"></option>`).join("");
 
+  renderCvs();
   renderCheckin();
   renderMeet();
   renderTerms();
@@ -6082,96 +6097,160 @@ function renderDash(){
   loadNews(false);
 }
 
-/* Manager Check In: the list for the Monday email. It stays until you clear it, so it carries week to week */
-const CI_FIELDS = [
-  { k:"company", label:"Company name" },
-  { k:"position", label:"Open position" },
-  { k:"manager", label:"Hiring manager name" },
-  { k:"last", label:"Last point of contact", long:true },
-  { k:"next", label:"Next steps", long:true }
-];
-const CI_FONT = "font-family:Aptos,sans-serif;font-size:12pt";
-let CHECKIN = store.get("md.checkin", []);
-const saveCheckin = () => store.set("md.checkin", CHECKIN);
-const nextCi = () => String(CHECKIN.reduce((m, r) => Math.max(m, Number(r.num) || 0), 0) + 1);
-const blankCi = () => ({ num:nextCi(), company:"", position:"", manager:"", last:"", next:"" });
-// In number order, with any line missing a number last
-const ciOrder = (a, b) => (Number(a.num) || Infinity) - (Number(b.num) || Infinity);
 function ciGrow(el){ el.style.height = "auto"; el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + "px"; }
-// Monday of this week through today
-function ciWeek(){ const d = fromISO(isoToday()), mon = isoShift(isoToday(), -((d.getDay() + 6) % 7)); return CHECKIN.filter(r => r.saved && r.saved >= mon).length; }
-function renderCheckin(){
-  if (!CHECKIN.length) CHECKIN.push(blankCi());
-  CHECKIN.sort(ciOrder);
-  const wk = ciWeek();
-  $("#d-ci-sub").textContent = wk ? `Your Monday email to your manager \u00b7 ${wk} saved this week` : "Your Monday email to your manager";
-  $("#d-ci").innerHTML = CHECKIN.map((r, i) => `<div class="ci-row" data-i="${i}">
-    <div class="field"><label for="ci${i}-num">#</label><input type="number" id="ci${i}-num" data-f="num" min="1" inputmode="numeric" value="${esc(r.num)}"></div>
-    ${CI_FIELDS.map(f => `<div class="field"><label for="ci${i}-${f.k}">${f.label}</label>${f.long
-      ? `<textarea id="ci${i}-${f.k}" data-f="${f.k}" rows="1">${esc(r[f.k])}</textarea>`
-      : `<input type="text" id="ci${i}-${f.k}" data-f="${f.k}" value="${esc(r[f.k])}" autocomplete="off">`}</div>`).join("")}
-    <button type="button" class="btn ghost ci-rm" data-ci-rm="${i}" aria-label="Remove line ${esc(r.num)}" title="Remove line">\u00D7</button>
-    ${r.saved ? `<small class="ci-saved">Saved ${esc(fromISO(r.saved).toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" }))}</small>` : ""}
-  </div>`).join("");
-  $("#d-ci").querySelectorAll("textarea").forEach(ciGrow);
-}
-$("#d-ci").addEventListener("input", e => {
-  const inp = e.target.closest("[data-f]"); if (!inp) return;
-  CHECKIN[Number(inp.closest(".ci-row").dataset.i)][inp.dataset.f] = inp.value;
-  saveCheckin();
-  if (inp.tagName === "TEXTAREA") ciGrow(inp);
-});
-$("#d-ci").addEventListener("click", e => {
-  const b = e.target.closest("[data-ci-rm]"); if (!b) return;
-  const r = CHECKIN[Number(b.dataset.ciRm)];
-  // A line with anything in it takes two clicks, like Delete on saved entries
-  if (CI_FIELDS.some(f => r[f.k].trim()) && b.dataset.armed !== "1"){
-    b.dataset.armed = "1"; b.classList.add("armed"); b.textContent = "Sure?";
-    setTimeout(() => { if (b.isConnected){ b.dataset.armed = ""; b.classList.remove("armed"); b.textContent = "\u00D7"; } }, 3000);
-    return;
+
+/* Billing: Terms % on the job x the salary expectation on each candidate in its Pipeline */
+// "25", "25%" and 0.25 are all 25 percent
+function feePct(v){ const n = parseFloat(String(v ?? "").replace(/[^\d.]/g, "")); return !(n > 0) ? 0 : n < 1 ? n * 100 : n > 100 ? 0 : n; }
+/* A salary as people write it, read as yearly { lo, hi }: "$150k base plus bonus", "150-165k", "$150,000 to $165,000", "$70/hr".
+   Bonus, sign-on and equity amounts are skipped: the estimate goes on base. */
+function payRange(text){
+  const s = String(text ?? "").replace(/401\s*\(?k\)?/gi, ""), re = /\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|m\b|mm\b|million\b|thousand\b)?/gi;
+  const hourly = /(?:\/|\bper\b|\ban?\b)\s*(?:hr|hour)\b|\bhourly\b/i.test(s), monthly = /(?:\/|\bper\b|\ba\b)\s*mo(?:nth)?\b|\bmonthly\b/i.test(s), nums = [];
+  for (let m; (m = re.exec(s));){
+    const tail = s.slice(m.index + m[0].length);
+    if (/[a-z\d.]/i.test(s[m.index + m[0].search(/\d/) - 1] || "") || /^\s*%/.test(tail)) continue;
+    if (/^\s*(?:in |of |a |annual |yearly |target |year-end )*(?:sign|bonus|equity|stock|rsu|week|day|year|yr|month|pto|remote)/i.test(tail) && !/^\s*(?:a |per )(?:year|yr|month)/i.test(tail)) continue;
+    const n = Number(m[1].replace(/,/g, "")), u = (m[2] || "")[0]?.toLowerCase();
+    const v = u === "m" ? n * 1e6 : u ? n * 1e3 : hourly && n < 500 ? n * 2080 : n < 1000 ? (n >= 30 ? n * 1e3 : 0) : n;
+    nums.push({ v:monthly && v < 6e4 ? v * 12 : v, at:m.index, end:m.index + m[0].length });
   }
-  // Close the gap, so the email doesn't jump from 1 to 3
-  const gone = Number(r.num) || Infinity;
-  CHECKIN = CHECKIN.filter(x => x !== r);
-  CHECKIN.forEach(x => { if (Number(x.num) > gone) x.num = String(Number(x.num) - 1); });
-  renderCheckin(); saveCheckin();
-});
-$("#d-ci-add").addEventListener("click", () => {
-  const r = blankCi(); CHECKIN.push(r); saveCheckin(); renderCheckin();
-  document.getElementById(`ci${CHECKIN.indexOf(r)}-company`).focus();
-});
-// Logs the lines typed so far and leaves a fresh one ready. The whole list goes out when you copy it for Monday
-$("#d-ci-save").addEventListener("click", () => {
-  const filled = r => CI_FIELDS.some(f => String(r[f.k] ?? "").trim()), fresh = CHECKIN.filter(r => filled(r) && !r.saved);
-  if (!CHECKIN.some(filled)){ toast("Nothing to save yet. Fill in a line first."); return; }
-  if (!fresh.length){ toast("Those are already saved."); return; }
-  fresh.forEach(r => { r.saved = isoToday(); });
-  let blank = CHECKIN.find(r => !filled(r));
-  if (!blank){ blank = blankCi(); CHECKIN.push(blank); }
-  saveCheckin(); renderCheckin();
-  document.getElementById(`ci${CHECKIN.indexOf(blank)}-company`)?.focus({ preventScroll:true });
-  const wk = ciWeek();
-  toast(`Saved. ${wk} ${wk === 1 ? "entry" : "entries"} logged this week.`);
-});
-$("#d-ci-clear").addEventListener("click", e => {
-  const b = e.currentTarget;
-  if (b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Confirm clear"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Clear list"; }, 3000); return; }
-  b.dataset.armed = ""; b.textContent = "Clear list";
-  CHECKIN = []; renderCheckin(); saveCheckin();
-});
-// One line each, "1) Company, Position, Manager, Last contact, Next steps". Boxes left empty are skipped.
-function checkinLines(){
-  const clean = v => String(v ?? "").replace(/\s+/g, " ").trim();
-  return CHECKIN.filter(r => CI_FIELDS.some(f => clean(r[f.k]))).sort(ciOrder)
-    .map((r, i) => `${clean(r.num) || i + 1}) ${CI_FIELDS.map(f => clean(r[f.k])).filter(Boolean).join(", ")}`);
+  const i = nums.findIndex(x => x.v >= 2e4); if (i < 0) return null;
+  const a = nums[i], b = nums[i + 1], range = b && b.v > a.v && /^s?\s*(?:base|\/\s?(?:hr|hour|yr|year))?\s*(?:-|\u2013|\u2014|\/|to|or|and|up to)\s*$/i.test(s.slice(a.end, b.at));
+  return { lo:a.v, hi:range ? b.v : a.v };
 }
-$("#d-ci-copy").addEventListener("click", async () => {
-  const lines = checkinLines();
-  if (!lines.length){ toast("Nothing to copy yet. Fill in a line first."); return; }
-  const html = `<meta charset="utf-8"><div style="${CI_FONT}">${lines.map(l => `<p style="margin:0;${CI_FONT}"><span style="${CI_FONT}">${esc(l)}</span></p>`).join("")}</div>`;
-  toast(await copyRich(html, lines.join("\n")) ? "Copied. Paste it into your Outlook email." : "Copy was blocked by this browser.");
+function billing(fee, salaries){
+  const pct = feePct(fee), each = salaries.map(x => { const r = pct ? payRange(x) : null; return r && { lo:r.lo * pct / 100, hi:r.hi * pct / 100 }; }), ok = each.filter(Boolean);
+  return { pct, each, n:salaries.length, paid:ok.length, total:ok.length ? { lo:Math.min(...ok.map(x => x.lo)), hi:Math.max(...ok.map(x => x.hi)) } : null };
+}
+const moneyR = (r, f = n => "$" + Math.round(n).toLocaleString("en-US")) => f(r.lo) === f(r.hi) ? f(r.lo) : `${f(r.lo)} to ${f(r.hi)}`;
+const moneyK = r => moneyR(r, n => `$${Math.round(n / 1000)}k`).replace(" to ", "-");
+// Everyone on a job's board who's still in it, in stage order: [{ c, st, i }]
+function plActive(key){
+  const stages = plStages(key), at = id => Math.max(0, stages.findIndex(s => s.id === id));
+  return (PIPE.jobs[key]?.cards || []).filter(c => c.stage !== "nmf").map(c => ({ c, i:at(c.stage), st:stages[at(c.stage)] })).sort((a, b) => a.i - b.i);
+}
+
+/* Manager Check In: the Monday email, written from Pipeline. Every pulled job is a line under its company.
+   It follows Pipeline as it changes until you edit it; an edited copy is kept until the next Monday at 8am, then it's pulled fresh.
+   md.mondayci = { html, day }: your edited copy and the day you last touched it. Empty html means no edits. */
+const CI_FONT = "font-family:Aptos,sans-serif;font-size:12pt";
+let CI = store.get("md.mondayci", { html:"", day:"" });
+const isoMonday = iso => isoShift(iso, -((fromISO(iso).getDay() + 6) % 7));
+const ciMonday = () => isoMonday(toISO(new Date(Date.now() - 8 * 36e5)));   // the last Monday whose 8am has been
+const ciEdited = () => !!CI.html && CI.day >= ciMonday();
+const CI_STAGE = { submitted:"submitted", initial:"initial", second:"2nd stage", final:"Final stage", offer:"offer", won:"closed won" };
+// "initial", "completed initial", "2nd stage Tuesday", "Final Onsite Monday". The day only shows when an interview's booked
+function ciWords({ c, st, i }){
+  const base = CI_STAGE[st.id] || `${i === 3 ? "3rd" : i + "th"} stage`, h = c.hist?.[st.id] || {};
+  if (!st.iv) return base;
+  if (h.iv ? h.iv < plNow() : h.done) return `completed ${base}`;
+  if (!h.iv) return base;
+  const iso = h.iv.slice(0, 10), d = fromISO(iso), away = Math.round((d - fromISO(isoToday())) / DAY);
+  const day = d.toLocaleDateString("en-US", { weekday:"long" }) + (away > 6 ? ` ${d.getMonth() + 1}/${d.getDate()}` : "");
+  return `${plOnsite(st, h) ? (st.kind === "final" ? "Final Onsite" : base + " onsite") : base} ${day}`;
+}
+// First names, like the email's always had. Two people with the same first name on one job get their full names
+const ciFirst = n => String(n || "").trim().replace(/^(?:dr|mr|mrs|ms|mx|prof)\.?\s+/i, "").split(/\s+/)[0];
+function ciRoles(){
+  const cos = new Map();
+  pipeline().jobs.filter(j => j.status === "pulled").forEach(j => {
+    const k = looseCo(j.company) || j.key; if (!cos.has(k)) cos.set(k, { company:j.company || "Company", jobs:[] });
+    const list = plActive(j.key).filter(x => String(x.c.name || "").trim()), groups = new Map();
+    const iv = x => x.c.hist?.[x.st.id]?.iv || "9";
+    list.sort((a, b) => a.i - b.i || iv(a).localeCompare(iv(b))).forEach(x => {
+      const w = ciWords(x), same = list.filter(y => norm(ciFirst(y.c.name)) === norm(ciFirst(x.c.name))).length > 1;
+      if (!groups.has(w)) groups.set(w, []); groups.get(w).push(same ? x.c.name.trim() : ciFirst(x.c.name));
+    });
+    cos.get(k).jobs.push({ j, list, groups, bill:billing(j.fee, list.map(x => x.c.salary)) });
+  });
+  const out = [...cos.values()].sort((a, b) => a.company.localeCompare(b.company));
+  out.forEach(co => co.jobs.sort((a, b) => !a.list.length - !b.list.length || a.j.position.localeCompare(b.j.position)));
+  return out;
+}
+function ciBuild(roles){
+  const gap = "<p></p>";
+  const names = n => n.length < 2 ? `<b>${esc(n[0])}</b>` : `${n.slice(0, -1).map(x => `<b>${esc(x)}</b>`).join(", ")} &amp; <b>${esc(n[n.length - 1])}</b>`;
+  const line = r => { const pos = esc(r.j.position || "Open role"); return `<li>${r.list.length ? `${pos}; ${[...r.groups].map(([w, n]) => `${names(n)} ${esc(w)}`).join(", ")}${r.bill.total ? ` (${moneyK(r.bill.total)})` : ""}` : `${pos}, still sourcing candidates`}</li>`; };
+  return `<p>Good Morning,</p>${gap}<p><b>Active Roles:</b></p>${gap}${roles.map(co => `<p><u>${esc(co.company)}:</u></p>${gap}<ul>${co.jobs.map(line).join("")}</ul>${gap}`).join("")}<p>Cheers,</p>`;
+}
+// Whatever the browser leaves behind while typing, boiled down to paragraphs, bullets, bold, underline and italic. Nothing else gets saved or copied
+function ciClean(root){
+  const out = [], INL = { B:"b", STRONG:"b", U:"u", I:"i", EM:"i" };
+  const inline = n => n.nodeType === 3 ? esc(n.nodeValue.replace(/[\s\u00a0]+/g, " ")) : n.nodeType !== 1 || /^(SCRIPT|STYLE|META)$/.test(n.tagName) ? "" : n.tagName === "BR" ? "<br>" : (t => { const x = [...n.childNodes].map(inline).join(""); return t && x ? `<${t}>${x}</${t}>` : x; })(INL[n.tagName]);
+  const trim = h => h.replace(/(?:<br>)+$/, "").trim();
+  const walk = el => {
+    let run = "";
+    const flush = () => { if (trim(run)) out.push(`<p>${trim(run)}</p>`); run = ""; };
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName)){ flush(); const li = [...n.querySelectorAll("li")].map(x => trim(inline(x))).filter(Boolean); if (li.length) out.push(`<ul>${li.map(x => `<li>${x}</li>`).join("")}</ul>`); }
+      else if (n.nodeType === 1 && /^(P|DIV)$/.test(n.tagName)){ flush(); if (n.querySelector("p,div,ul,ol")) walk(n); else out.push(`<p>${trim(inline(n))}</p>`); }
+      else run += inline(n);
+    });
+    flush();
+  };
+  walk(root);
+  return out.join("");
+}
+const ciDoc = html => new DOMParser().parseFromString(html, "text/html").body;
+const ciNow = () => ciEdited() ? ciClean(ciDoc(CI.html)) : ciClean(ciDoc(ciBuild(ciRoles())));
+function renderCheckin(){
+  const roles = ciRoles(), box = $("#d-ci"), edited = ciEdited(), any = roles.length > 0 || edited, html = any ? ciNow() : "";
+  $("#d-ci-sub").textContent = edited ? "Edited. Your changes stay until Monday at 8am" : "Your Monday email, pulled from Pipeline. Ready every Monday at 8am";
+  $("#d-ci-none").hidden = any; box.hidden = !any; $("#d-ci-copy").disabled = !any; $("#d-ci-fresh").hidden = !edited;
+  if (ciClean(box) !== html) box.innerHTML = html.replace(/<p><\/p>/g, "<p><br></p>");   // left alone while you're typing in it
+  // What's still needed for the fee on each line, one click from where it goes
+  const need = roles.flatMap(co => co.jobs).filter(r => r.list.length).flatMap(r => [...(r.bill.pct ? [] : [{ job:r.j.key, t:`Terms % for ${jobLabel(r.j)}` }]), ...r.list.filter(x => !payRange(x.c.salary)).map(x => ({ job:r.j.key, card:x.c.id, t:`Salary for ${x.c.name.trim()}` }))]);
+  $("#d-ci-miss").hidden = !need.length;
+  $("#d-ci-miss").innerHTML = need.length ? `<span>Missing for the fees:</span>${need.map(x => `<button type="button" class="jr-chip" data-ci-need="${esc(x.job)}"${x.card ? ` data-ci-card="${esc(x.card)}"` : ""}>+ ${esc(x.t)}</button>`).join("")}` : "";
+}
+$("#d-ci").addEventListener("input", () => {
+  const html = ciClean($("#d-ci")), same = html === ciClean(ciDoc(ciBuild(ciRoles())));
+  CI = same ? { html:"", day:"" } : { html:html || "<p></p>", day:isoToday() };
+  store.set("md.mondayci", CI);
+  $("#d-ci-fresh").hidden = same;
+  $("#d-ci-sub").textContent = same ? "Your Monday email, pulled from Pipeline. Ready every Monday at 8am" : "Edited. Your changes stay until Monday at 8am";
 });
-addEventListener("resize", () => { if (!$("#view-dashboard").hidden) $("#d-ci").querySelectorAll("textarea").forEach(ciGrow); });
+// Pasted text comes in plain, so it takes the email's own font
+$("#d-ci").addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
+$("#d-ci-fresh").addEventListener("click", () => {
+  CI = { html:"", day:"" }; store.set("md.mondayci", CI); renderCheckin();
+  toast(`Pulled fresh from Pipeline. ${MAC ? "\u2318Z" : "Ctrl+Z"} brings your edits back`);
+});
+$("#d-ci-miss").addEventListener("click", e => {
+  const b = e.target.closest("[data-ci-need]"); if (!b) return;
+  if (!b.dataset.ciCard){ openJob(b.dataset.ciNeed); $("#jr-fee")?.focus(); return; }
+  PL_JOB = b.dataset.ciNeed; store.set("md.pipejob", PL_JOB); plOpen(b.dataset.ciCard); $("#pr-salary")?.focus();
+});
+// Outlook wants the font on every line and on the text inside it
+function ciEmail(){
+  const body = ciDoc(ciNow()), f = `style="${CI_FONT}"`, text = [];
+  const html = [...body.children].map(el => {
+    if (el.tagName === "UL") return `<ul style="margin-top:0;margin-bottom:0">${[...el.children].map(li => { text.push("\u2022 " + li.textContent); return `<li style="margin:0;${CI_FONT}"><span ${f}>${li.innerHTML}</span></li>`; }).join("")}</ul>`;
+    text.push(el.textContent);
+    return `<p style="margin:0;${CI_FONT}"><span ${f}>${el.innerHTML || "&nbsp;"}</span></p>`;
+  }).join("");
+  return { html:`<meta charset="utf-8"><div ${f}>${html}</div>`, text:text.join("\n") };
+}
+async function ciCopy(){
+  if (!ciRoles().length && !ciEdited()){ toast("Nothing to copy yet. Mark a job Pulled first."); return; }
+  const { html, text } = ciEmail();
+  toast(await copyRich(html, text) ? "Copied. Paste it into your Outlook email." : "Copy was blocked by this browser.");
+}
+$("#d-ci-copy").addEventListener("click", ciCopy);
+
+/* CVs sent this week, Monday on: everyone added to Pipeline, plus anyone ticked Submitted in Candidate Sourcing who isn't on a board yet */
+const CV_GOAL = 5;
+function cvWeek(){
+  const sent = new Map(), mon = isoMonday(isoToday());
+  for (const [k, J] of Object.entries(PIPE.jobs)) J.cards.forEach(c => sent.set(k + "::" + (norm(c.name) || c.id), c.added));
+  SO.rows.forEach(r => { const id = r.job + "::" + (norm(r.name) || r.id); if (r.submitted && r.subAt && !sent.has(id)) sent.set(id, r.subAt); });
+  return [...sent.values()].filter(d => d >= mon && d <= isoToday()).length;
+}
+function renderCvs(){
+  const n = cvWeek(), more = n - CV_GOAL;
+  $("#d-cv").innerHTML = `<div class="cv-dots${n >= CV_GOAL ? " full" : ""}" role="img" aria-label="${n} of ${CV_GOAL} CVs sent this week">${Array.from({ length:CV_GOAL }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("")}${more > 0 ? `<em>+${more}</em>` : ""}</div><small>CVs sent this week</small>`;
+}
 
 // Clicks inside the dashboard
 $("#view-dashboard").addEventListener("click", e => {
@@ -6449,6 +6528,7 @@ $("#d-job-tools").addEventListener("click", e => {
   if (b.dataset.jt === "undo" && MERGE_UNDO){
     ({ JOBEDIT, JOBSTAT, BIGWHEEL, CLOSED } = MERGE_UNDO); store.set("md.jobclosed", CLOSED);
     CANDGONE = new Set(MERGE_UNDO.gone);
+    if (MERGE_UNDO.pipe){ PIPE = MERGE_UNDO.pipe; plSave(); }
     TODOS = MERGE_UNDO.todos; store.set("md.todos", TODOS);
     SO.rows.forEach(r => { if (r.id in MERGE_UNDO.so) r.job = MERGE_UNDO.so[r.id]; });
     SO.job = MERGE_UNDO.soJob; const what = MERGE_UNDO.what || "merge"; MERGE_UNDO = null;
@@ -6493,7 +6573,7 @@ function mergeInto(keys, keepKey){
   const P = pipeline(), list = keys.map(k => P.byJob.get(k)).filter(Boolean), keep = P.byJob.get(keepKey);
   if (!keep || list.length < 2) return;
   const others = list.filter(j => j !== keep), union = (...a) => [...new Set(a.flat(Infinity).filter(Boolean))];
-  MERGE_UNDO = { todos:structuredClone(TODOS), CLOSED:structuredClone(CLOSED), JOBEDIT:structuredClone(JOBEDIT), JOBSTAT:{ ...JOBSTAT }, BIGWHEEL:structuredClone(BIGWHEEL), gone:[...CANDGONE], so:Object.fromEntries(SO.rows.map(r => [r.id, r.job])), soJob:SO.job };
+  MERGE_UNDO = { pipe:structuredClone(PIPE), todos:structuredClone(TODOS), CLOSED:structuredClone(CLOSED), JOBEDIT:structuredClone(JOBEDIT), JOBSTAT:{ ...JOBSTAT }, BIGWHEEL:structuredClone(BIGWHEEL), gone:[...CANDGONE], so:Object.fromEntries(SO.rows.map(r => [r.id, r.job])), soJob:SO.job };
   const mgrs = new Map(), names = new Map();
   list.forEach(j => {
     j.rawM.forEach(x => { const m = P.byMgr.get(x.key); if (m) mgrs.set(x.key, { key:x.key, title:m.title, name:m.name, email:m.email, phone:m.phone, dates:union(mgrs.get(x.key)?.dates, x.dates) }); });
@@ -6502,7 +6582,7 @@ function mergeInto(keys, keepKey){
   const was = list.map(j => JOBEDIT[j.key] || {});
   JOBEDIT[keep.key] = {
     ...(keep.opening > 1 ? { opening:keep.opening } : {}), company:keep.company, position:keep.position, link:keep.link || others.find(j => j.link)?.link || "", terms:list.some(j => j.terms),
-    notes:union(list.map(j => j.notes)).join("\n"), about:keep.about || others.find(j => j.about)?.about || "", city:keep.city || others.find(j => j.city)?.city || "", jd:keep.jd || others.find(j => j.jd)?.jd || "", dates:union(list.map(j => [...j.dates])).sort(), candidates:[...names.values()], managers:[...mgrs.values()],
+    notes:union(list.map(j => j.notes)).join("\n"), about:keep.about || others.find(j => j.about)?.about || "", city:keep.city || others.find(j => j.city)?.city || "", jd:keep.jd || others.find(j => j.jd)?.jd || "", fee:keep.fee || others.find(j => j.fee)?.fee || "", dates:union(list.map(j => [...j.dates])).sort(), candidates:[...names.values()], managers:[...mgrs.values()],
     gone:union(was.map(e => e.gone)), goneC:union(was.map(e => e.goneC)), goneD:union(was.map(e => e.goneD))
   };
   // The furthest along wins when the job you're keeping is still just "Trying to pull"
@@ -6513,6 +6593,15 @@ function mergeInto(keys, keepKey){
     delete JOBSTAT[j.key]; delete BIGWHEEL[j.key];
     SO.rows.forEach(r => { if (r.job === j.key) r.job = keep.key; });
     if (SO.job === j.key) SO.job = keep.key;
+    // Their board comes along: the same person on both stays once, on the job you kept
+    const from = PIPE.jobs[j.key];
+    if (from){
+      const to = plJob(keep.key), have = new Set(to.cards.map(c => norm(c.name)));
+      from.extra.forEach(x => { if (from.cards.some(c => c.hist?.[x.id] || c.stage === x.id)) to.extra.push(x); });
+      to.cards.push(...from.cards.filter(c => !have.has(norm(c.name))));
+      delete PIPE.jobs[j.key]; if (PL_JOB === j.key) PL_JOB = keep.key;
+      plSave();
+    }
     for (const g of [...CANDGONE]) if (g.startsWith(j.key + "::")){ CANDGONE.delete(g); CANDGONE.add(keep.key + g.slice(j.key.length)); }
   });
   if (st === "bigwheel" && bw && !BIGWHEEL[keep.key]) BIGWHEEL[keep.key] = bw;
@@ -6571,15 +6660,16 @@ function openJob(key){
   const P = pipeline(), j = key ? P.byJob.get(key) : null;
   if (key && !j) return;
   JR = j ? {
-    key, isNew:false, company:j.company, position:j.position, link:j.link, terms:j.terms, notes:j.notes, about:j.about || "", jd:j.jd || "", city:j.city || "", status:j.status, first:j.first, last:j.last, touches:j.touches, opening:j.opening,
+    key, isNew:false, company:j.company, position:j.position, link:j.link, terms:j.terms, notes:j.notes, about:j.about || "", jd:j.jd || "", city:j.city || "", fee:j.fee || "", pay:plActive(key).map(x => ({ id:x.c.id, name:x.c.name, stage:x.st.name, salary:x.c.salary || "" })), status:j.status, first:j.first, last:j.last, touches:j.touches, opening:j.opening,
     dates:[...j.dates].sort(), candidates:[...j.cands], sourced:j.sourced.map(s => s.name).filter(Boolean), gone:[], goneC:[], goneD:[],
     managers:[...j.rawM.values()].map(x => { const m = P.byMgr.get(x.key); return { key:x.key, title:m.title, name:m.name, email:m.email, phone:m.phone, dates:x.dates, last:m.last }; })
-  } : { key:"u" + Date.now().toString(36), isNew:true, company:"", position:"", link:"", terms:false, notes:"", about:"", jd:"", city:"", status:"pursuing", dates:[isoToday()], candidates:[], sourced:[], gone:[], goneC:[], goneD:[], newTasks:[], managers:[{ key:"m" + Date.now().toString(36), title:"", name:"", email:"", phone:"", dates:[] }] };
+  } : { key:"u" + Date.now().toString(36), isNew:true, company:"", position:"", link:"", terms:false, notes:"", about:"", jd:"", city:"", fee:"", pay:[], status:"pursuing", dates:[isoToday()], candidates:[], sourced:[], gone:[], goneC:[], goneD:[], newTasks:[], managers:[{ key:"m" + Date.now().toString(36), title:"", name:"", email:"", phone:"", dates:[] }] };
   JR_START = JSON.stringify(JR);
   $("#jr-del").hidden = JR.isNew; $("#jr-source").hidden = JR.isNew; $("#jr-mm").hidden = JR.isNew;
   const del = $("#jr-del"); del.dataset.armed = ""; del.classList.remove("armed"); del.textContent = "Delete job";
   renderJr();
   if (DEMO) jr.show(); else jr.showModal();   // In the tour it opens over the page window, so Next and Exit still work
+  $("#jr-body").querySelectorAll("textarea").forEach(ciGrow);   // a closed dialog has no size to measure, so once more now it's open
   if (JR.isNew) $("#jr-company").focus();
 }
 /* Tasks made inside a job's record. They save the moment you add them, so Close doesn't lose them. A job that's still being added holds them until it's saved */
@@ -6597,6 +6687,14 @@ const jtDueInput = t => `<input type="date" class="jt-due${t.due && t.due < isoT
 // Location, About and job description belong to pulled jobs only. Closed Won and Closed Lost were pulled once, so they keep showing anything already saved
 const jrDocsShow = J => J.status === "pulled" || ((J.status === "won" || J.status === "lost") && !!(J.city || J.about || J.jd));
 const jrBwLine = J => `I'll remind you to check in on ${longDate(bwNext({ key:J.key, last:J.last }))}, and every 20 working days after that.`;
+// Terms % is for pulled jobs too, and stays on once they're closed
+const jrFeeShow = J => J.status === "pulled" || ((J.status === "won" || J.status === "lost") && !!(J.fee || J.pay.length));
+const feeTotal = b => b.total ? `<b>Expected billing: ${moneyR(b.total)}</b>${b.paid < b.n ? `, from the ${b.paid} of ${b.n} with a salary` : ""}` : !b.pct ? "Add your Terms % to see what this job should bill." : b.n ? "Add a salary expectation to see what this job should bill." : "Once someone's in the Pipeline for this job, their salary expectation goes here and you'll see what it should bill.";
+function jrFeeCalc(){
+  const b = billing(JR.fee, JR.pay.map(x => x.salary));
+  JR.pay.forEach((x, i) => { const o = $(`#jr-fee-o${i}`); if (o) o.textContent = b.each[i] ? moneyR(b.each[i]) : "\u2014"; });
+  $("#jr-fee-total").innerHTML = feeTotal(b);
+}
 function renderJr(){
   const J = JR;
   $("#jr-h").textContent = J.isNew ? "Add a job" : jobLabel(J);
@@ -6612,6 +6710,12 @@ function renderJr(){
       <p class="jr-meta" id="jr-bw"${J.status === "bigwheel" ? "" : " hidden"}>${esc(jrBwLine(J))}</p>
       <label class="check" style="margin-top:10px"><input type="checkbox" id="jr-terms" data-j="terms"${J.terms ? " checked" : ""}> Terms</label>
       <div class="field" style="margin-top:10px"><label for="jr-notes">Notes</label><textarea id="jr-notes" data-j="notes" rows="2">${esc(J.notes)}</textarea></div>
+    </div>
+    <div class="jr-sec" id="jr-feebox"${jrFeeShow(J) ? "" : " hidden"}>
+      <h3>Terms % and billing</h3>
+      <div class="field fee-pct"><label for="jr-fee">Terms %</label><input type="text" inputmode="decimal" id="jr-fee" data-j="fee" value="${esc(J.fee || "")}" placeholder="e.g. 25" autocomplete="off"></div>
+      ${J.pay.length ? `<div class="fee-list">${J.pay.map((x, i) => `<div class="fee-row"><span><b>${esc(x.name || "Unnamed")}</b><small>${esc(x.stage)}</small></span><span><label class="sr" for="jr-pay${i}">Salary expectation for ${esc(x.name || "this candidate")}</label><input type="text" id="jr-pay${i}" data-pay="${i}" value="${esc(x.salary)}" placeholder="Salary expectation, e.g. $150k" autocomplete="off"></span><output id="jr-fee-o${i}" for="jr-fee jr-pay${i}"></output></div>`).join("")}</div>` : ""}
+      <p class="fee-total" id="jr-fee-total"></p>
     </div>
     <div class="jr-sec" id="jr-docs"${jrDocsShow(J) ? "" : " hidden"}>
       <h3>Location, About and job description</h3>
@@ -6649,12 +6753,15 @@ function renderJr(){
       <div class="jr-add"><label class="sr" for="jr-cand">Add a candidate</label><input type="text" id="jr-cand" placeholder="Candidate name" autocomplete="off"><button type="button" class="btn" id="jr-cand-add">Add</button></div>
       ${J.sourced.length ? `<p class="jr-meta">In Candidate Sourcing: ${esc(J.sourced.join(", "))}.</p>` : ""}
     </div>`;
+  jrFeeCalc();
   $("#jr-body").querySelectorAll("textarea").forEach(ciGrow);
 }
 $("#jr-body").addEventListener("input", e => {
   const f = e.target.closest("[data-j]"), m = e.target.closest("[data-m]");
   if (f) JR[f.dataset.j] = f.type === "checkbox" ? f.checked : f.value;
-  if (f?.id === "jr-status"){ f.className = "st-" + f.value; const n = $("#jr-bw"); n.hidden = f.value !== "bigwheel"; if (!n.hidden) n.textContent = jrBwLine(JR); $("#jr-docs").hidden = !jrDocsShow(JR); }
+  if (f?.id === "jr-status"){ f.className = "st-" + f.value; const n = $("#jr-bw"); n.hidden = f.value !== "bigwheel"; if (!n.hidden) n.textContent = jrBwLine(JR); $("#jr-docs").hidden = !jrDocsShow(JR); $("#jr-feebox").hidden = !jrFeeShow(JR); }
+  const pay = e.target.closest("[data-pay]"); if (pay) JR.pay[Number(pay.dataset.pay)].salary = pay.value;
+  if (pay || f?.id === "jr-fee") jrFeeCalc();
   if (m) JR.managers[Number(m.closest(".jr-mgr").dataset.i)][m.dataset.m] = m.value;
   if (f?.tagName === "TEXTAREA") ciGrow(f);
 });
@@ -6708,11 +6815,15 @@ function saveJob(){
   if (!company && !position){ $("#jr-company").focus(); return false; }
   const was = JOBEDIT[J.key] || {}, more = (a, b) => [...new Set([...(a || []), ...b])];
   JOBEDIT[J.key] = {
-    ...(J.opening > 1 ? { opening:J.opening } : {}), company, position, link:normUrl(J.link), terms:!!J.terms, notes:J.notes.trim(), about:(J.about || "").trim(), jd:(J.jd || "").trim(), city:(J.city || "").trim(), dates:J.dates, candidates:J.candidates,
+    ...(J.opening > 1 ? { opening:J.opening } : {}), company, position, link:normUrl(J.link), terms:!!J.terms, notes:J.notes.trim(), about:(J.about || "").trim(), jd:(J.jd || "").trim(), city:(J.city || "").trim(), fee:String(J.fee || "").replace(/%/g, "").trim(), dates:J.dates, candidates:J.candidates,
     managers:J.managers.map(m => ({ key:m.key, title:m.title.trim(), name:m.name.trim(), email:m.email.trim(), phone:formatPhone(m.phone), dates:m.dates })).filter(m => m.title || m.name || m.email || m.phone),
     gone:more(was.gone, J.gone), goneC:more(was.goneC, J.goneC), goneD:more(was.goneD, J.goneD).filter(d => !J.dates.includes(d))
   };
   saveJobEdit();
+  // Salaries typed here belong to the candidates' own Pipeline records
+  let paid = false;
+  J.pay.forEach(x => { const c = PIPE.jobs[J.key]?.cards.find(y => y.id === x.id), v = x.salary.trim(); if (c && (c.salary || "") !== v){ c.salary = v; paid = true; } });
+  if (paid) plSave();
   J.candidates.forEach(c => { if (CANDGONE.delete(J.key + "::" + norm(c))) saveCandGone(); });
   setJobStatus(J.key, J.status);
   if ($("#jr-task")?.value.trim()) jrAddTask();   // Typed but not added yet: Save means keep it
@@ -6924,6 +7035,11 @@ const bwAlert = (j, P) => { const key = j.key; return { id:"bw:" + key, title:`C
   { label:"Reached out", fn:() => bwDone(key) },
   { label:"Tomorrow" }
 ] }; };
+const ciAlert = roles => { const n = roles.reduce((a, co) => a + co.jobs.length, 0); return { id:"ci", title:"Your Manager Check In is ready", body:`Pulled from Pipeline: ${n} active role${n === 1 ? "" : "s"} at ${roles.length} compan${roles.length === 1 ? "y" : "ies"}. Copy it and paste it into Outlook.`, speak:"Your Manager Check In is ready to send.", acts:[
+  { label:"Copy for Outlook", fn:ciCopy },
+  { label:"Read it first", fn:() => { showView("dashboard"); setTimeout(() => { unfold($("#d-ci-panel")); spotlight($("#d-ci-panel")); }, 150); } },
+  { label:"Dismiss" }
+] }; };
 const meetKey = o => `${o.m.id}@${o.iso}T${o.m.time}`;
 const meetAlert = o => { const key = meetKey(o), when = inMins(o.at) || `at ${fmtClock(o.m.time)}`; return { id:key, title:o.m.title, notifyTitle:`${o.m.title}, ${when}`, countTo:o.at.getTime(), body:[fmtClock(o.m.time), o.m.who && `with ${o.m.who}`].filter(Boolean).join(" "), speak:`${o.m.title} is ${when.replace(/\bmin\b/, "minutes")}.`, acts:[
   { label:"Open meeting", fn:() => openMeet(o.m.id, o.iso) },
@@ -6936,6 +7052,11 @@ function checkAlerts(){
   if (mmDue(now) != null && now.getHours() * 60 + now.getMinutes() >= mmDue(now) && ALERTED.mm !== today && now.getTime() >= (ALERTED.mmSnooze || 0)){
     ALERTED.mm = today; saveAlerted();
     showAlert(mmAlert());
+  }
+  // Monday at 8am, or whenever the app is first open after that on the day
+  if (now.getDay() === 1 && now.getHours() >= 8 && ALERTED.ci !== today){
+    const roles = ciRoles();
+    if (roles.length){ ALERTED.ci = today; saveAlerted(); if (!$("#view-dashboard").hidden) renderCheckin(); showAlert(ciAlert(roles)); }
   }
   if (isWorkday(today) && Object.keys(BIGWHEEL).length){
     const P = pipeline();
@@ -7092,6 +7213,7 @@ $("#so-recs").addEventListener("input", e => {
   if (!t && !b) return;
   const r = soRowOf(e.target); if (!r) return;
   if (b) r[b.dataset.b] = b.checked;
+  if (b?.dataset.b === "submitted"){ if (b.checked) r.subAt = isoToday(); else delete r.subAt; }
   if (t){
     if (t.dataset.t === "phone" && t.selectionStart === t.value.length) t.value = phoneAsTyped(t.value);
     r[t.dataset.t] = t.value;
@@ -8161,7 +8283,7 @@ function doAct(a){
 /* Commands, typed or spoken: "open the dashboard", "take me to RIG", "show me where to paste my sheet",
    "where are my KPIs". She goes there herself and lights up the spot. Specific spots win over page names. */
 const SPOTS = [
-  { k:/check ?in|boss|monday (email|list)/, view:"dashboard", el:"#d-ci-panel", say:"Here's your Manager Check In." },
+  { k:/check ?in|boss|monday (email|list)/, view:"dashboard", el:"#d-ci-panel", say:"Here's your Manager Check In, pulled from Pipeline." },
   { k:/kpi|log (my|today)|my numbers|daily targets?/, view:"dashboard", el:"#d-kpi-form", say:"Here's where you log today's KPIs." },
   { k:/news/, view:"dashboard", el:"#d-news", say:"Here's today's medical device news." },
   { k:/funding|form ?d\b|new money|funded/, view:"dashboard", el:"#d-fund", say:"Here's the new medtech money." },
@@ -8207,6 +8329,8 @@ const KB = [
   { k:/job spec|spec sheet|speed spec|job order|hiring manager call/, a:"Job Spec: the contact fields up top, then Speed Spec or the full Job Spec Sheet. Only one is open at a time.", act:{ label:"Open Job Spec", view:"spec" } },
   { k:/agency|ad stalk|end client|real client|who.*client/, a:"Ad Stalk: paste the agency's ad and I'll hand off a research prompt to find the end client. Then send the company and position to the Middleton Method.", act:{ label:"Open Ad Stalk", view:"stalk" } },
   { k:/news|funding|form ?d|raised|investor|funded/, a:"Medtech news and new money are at the bottom of the Dashboard, with a prompt that checks FormDs.com and SEC Form D filings for who's likely to hire.", act:{ label:"Show me", view:"dashboard", scroll:"#d-fund" } },
+  { k:/terms ?(%|percent)|\bfees?\b|billing|salary expectation/, a:"Each pulled job's record has a Terms % box. Put a salary expectation on the candidates in its Pipeline and I'll work out what it should bill, as a range when they differ. That's the figure at the end of each line in your Manager Check In.", act:{ label:"Open Pipeline", view:"pipe" } },
+  { k:/\bcvs?\b.*(week|sent|count|many)|how many.*\bcvs?\b/, a:"The five circles under the clock on the Dashboard count the CVs you've sent since Monday: everyone added to Pipeline or ticked Submitted in Candidate Sourcing.", act:{ label:"Open the Dashboard", view:"dashboard", scroll:"#d-top" } },
   { k:/bullhorn|terms/, a:"Bullhorn Checked and Terms are the two boxes next to Entry # on the Middleton Method form. Bullhorn has to be ticked before an entry saves.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/middleton|save.*entry|log (a|the) (job|entry)|copy for excel/, a:"Middleton Method: log the company, position and hiring managers, save it, then copy it from Saved entries straight into your sheet.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/status|filled|unavailable|mark.*pulled|coworker|rejected|closed lost/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, Pulled by Coworker, Company Rejected, Closed Won, Closed Lost (filled by a candidate you didn't introduce), Filled / unavailable, or No job ATM / Big Wheel.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
@@ -10303,8 +10427,8 @@ const DEMO_STEPS = [
       await pause(2800);
       tourTap("#alerts .alert .btn.primary");
     } },
-  { view:"dashboard", el:"#d-ci-panel", say:"Save Manager Check In entries through the week. It and Terms Amendments copy straight into Outlook, already formatted.", bits:["MONDAY EMAIL", "SAVE ENTRY", "OUTLOOK", "TERMS"],
-    act: async () => { await pause(2200); tourTap("#d-ci-save"); await pause(2400); unfold($("#d-terms-panel")); tourSpot("#d-terms-panel"); } },
+  { view:"dashboard", el:"#d-ci-panel", say:"Every Monday at 8, your Manager Check In is written from Pipeline: who's at what stage, and what each role should bill. It and Terms Amendments copy straight into Outlook.", bits:["MONDAY 8AM", "FROM PIPELINE", "EXPECTED BILLING", "OUTLOOK", "TERMS"],
+    act: async () => { await pause(1800); tourSpot("#d-ci"); await pause(3400); unfold($("#d-terms-panel")); tourSpot("#d-terms-panel"); } },
   { view:"dashboard", el:"#d-kpi-form", say:"Log your five KPIs and see them against your targets.", bits:["KPI", "CALLS", "BEFORE 9AM", "PHONE TIME"],
     act: async () => {
       for (const [id, v] of [["calls", "33"], ["early", "6"], ["emails", "31"], ["phone", "68"], ["mgrs", "4"]]) await typeInto("#kpi-" + id, v);
@@ -10789,6 +10913,7 @@ function plStages(key){
   const at = PL_BASE.findIndex(s => s.id === "second") + 1;
   return [...PL_BASE.slice(0, at), ...extra, ...PL_BASE.slice(at)];
 }
+const plOnsite = (st, h) => h.onsite ?? st.kind === "final";   // Finals are onsite unless you say otherwise
 const plNow = () => { const d = new Date(); return `${isoToday()}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const plWhen = v => { const d = new Date(v); return isNaN(d) ? v : d.toLocaleString("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }); };
 const plDay = v => v ? fromISO(v).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }) : "";
@@ -10832,18 +10957,20 @@ function plFill(){
   sel.value = P.byJob.has(PL_JOB) ? PL_JOB : "";
   return P;
 }
-function plCardHTML(c, st){
+function plCardHTML(c, st, fee){
   const h = c.hist?.[c.stage] || {}, sub = [c.title, c.employer].filter(Boolean).join(" at "), days = daysSince(c.since || h.in || c.added);
+  const bill = st.kind === "nmf" ? null : billing(fee, [c.salary]).total;
   const when = st.iv && h.iv ? `<span class="when${h.iv < plNow() ? " past" : ""}">${h.iv < plNow() ? "Was " : ""}${esc(plWhen(h.iv))}</span>` : "";
   return `<div class="pl-card" draggable="true" tabindex="0" role="button" data-card="${esc(c.id)}" aria-label="${esc(c.name || "Unnamed")}, ${esc(st.name)}. Open their record">
-    <span class="age" title="Days in this stage">${days == null ? "" : days + "d"}</span><b>${esc(c.name || "Unnamed")}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${when}</div>`;
+    <span class="age" title="Days in this stage">${days == null ? "" : days + "d"}</span><b>${esc(c.name || "Unnamed")}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${c.salary ? `<span class="pay">${esc(c.salary)}${bill ? `, bills ${moneyK(bill)}` : ""}</span>` : ""}${when}</div>`;
 }
 function plRender(){
   const P = plFill(), key = $("#pl-job").value, j = key ? P.byJob.get(key) : null;
-  $("#pl-tools").hidden = !j; $("#pl-src").hidden = true;
+  $("#pl-tools").hidden = !j; $("#pl-src").hidden = true; $("#pl-bill").hidden = !j;
   if (!j){ plBoard.innerHTML = `<div class="dash-empty">Pick a pulled job above and its board shows up here: Submitted, Initial Request, Second Round, Final, Offer, Closed Won and Not Moving Forward.</div>`; return; }
   const J = PIPE.jobs[key] || { extra:[], cards:[] }, stages = plStages(key), known = new Set(stages.map(s => s.id));
-  const on = new Set(J.cards.map(c => norm(c.name)));
+  const on = new Set(J.cards.map(c => norm(c.name))), bill = billing(j.fee, plActive(key).map(x => x.c.salary));
+  $("#pl-bill").innerHTML = `<span>Terms: <b>${bill.pct ? +bill.pct.toFixed(2) + "%" : "not set"}</b></span><span>${feeTotal(bill)}</span><button type="button" class="btn ghost" id="pl-fee">${bill.pct ? "Edit terms and salaries" : "Add Terms %"}</button>`;
   // Names this job already knows: its candidates, and the people found for it in Candidate Sourcing
   const names = [...new Set([...j.cands, ...j.sourced.filter(s => s.name && !s.notfit).map(s => s.name)].map(x => String(x).trim()).filter(x => x && !isPhoneName(x)))];
   $("#pl-names").innerHTML = names.filter(x => !on.has(norm(x))).map(x => `<option value="${esc(x)}">`).join("");
@@ -10854,7 +10981,7 @@ function plRender(){
     const list = J.cards.filter(c => (known.has(c.stage) ? c.stage : "submitted") === st.id), used = J.cards.some(c => c.hist?.[st.id]);
     return `<section class="pl-col pl-${st.kind}" data-stage="${st.id}" aria-label="${esc(st.name)}, ${list.length}">
       <header class="pl-col-h"><h3>${esc(st.name)} <span class="pl-n">(${list.length})</span></h3>${st.extra && !used ? `<button type="button" class="pl-x" data-pl-rmstage="${st.id}" aria-label="Remove the ${esc(st.name)} stage" title="Remove this stage">\u00D7</button>` : ""}</header>
-      <div class="pl-cards">${list.map(c => plCardHTML(c, st)).join("") || `<p class="pl-empty">Drag a candidate here</p>`}</div></section>`;
+      <div class="pl-cards">${list.map(c => plCardHTML(c, st, j.fee)).join("") || `<p class="pl-empty">Drag a candidate here</p>`}</div></section>`;
   }).join("");
 }
 function plAdd(name){
@@ -10864,10 +10991,13 @@ function plAdd(name){
   if (isPhoneName(name)){ toast("That's a phone number, not a name."); el.select(); return; }
   const J = plJob(PL_JOB);
   if (J.cards.some(c => norm(c.name) === norm(name))){ toast(`${name} is already on this board`); return; }
-  J.cards.push(plNewCard(name)); plSave(); el.value = ""; plRender();
+  const card = plNewCard(name), so = SO.rows.find(r => r.job === PL_JOB && r.submitted && r.subAt && norm(r.name) === norm(name));
+  if (so) card.added = card.since = card.hist.submitted.in = so.subAt;   // Sent the day it was ticked in Candidate Sourcing
+  J.cards.push(card); plSave(); el.value = ""; plRender();
   toast(`${name} added to Submitted`);
 }
 $("#pl-job").addEventListener("change", e => { PL_JOB = e.target.value; store.set("md.pipejob", PL_JOB); plRender(); });
+$("#pl-bill").addEventListener("click", e => { if (e.target.closest("#pl-fee")){ openJob(PL_JOB); $("#jr-feebox").hidden = false; $("#jr-fee").focus(); } });
 $("#pl-add").addEventListener("submit", e => { e.preventDefault(); plAdd(); });
 $("#pl-src").addEventListener("click", e => { const b = e.target.closest("[data-pl-addname]"); if (b) plAdd(b.dataset.plAddname); });
 $("#pl-stage-add").addEventListener("click", () => {
@@ -10940,12 +11070,16 @@ function prFields(c, stages){
   if (c.showPrev) stages.filter(s => s.id !== cur.id && c.hist[s.id]).reverse().forEach(s => out.push(...block(s, false)));
   return out;
 }
+function prSub(c, j, st){
+  const days = daysSince(c.since || c.hist[st.id]?.in || c.added);
+  $("#pr-sub").textContent = [j && jobLabel(j), `${st.name}${days == null ? "" : days === 0 ? ", since today" : `, ${days} day${days === 1 ? "" : "s"}`}`, c.added && `submitted ${plDay(c.added)}`].filter(Boolean).join(" \u00B7 ");
+}
 function prRender(){
   const c = prCard(); if (!c){ if (pr.open) pr.close(); return; }
   const key = PR.key, stages = plStages(key), st = stages.find(s => s.id === c.stage) || stages[0], h = c.hist[st.id] || (c.hist[st.id] = {});
-  const j = pipeline().byJob.get(key), days = daysSince(c.since || h.in || c.added);
+  const j = pipeline().byJob.get(key);
   $("#pr-h").textContent = c.name || "Candidate";
-  $("#pr-sub").textContent = [j && jobLabel(j), `${st.name}${days == null ? "" : days === 0 ? ", since today" : `, ${days} day${days === 1 ? "" : "s"}`}`, c.added && `submitted ${plDay(c.added)}`].filter(Boolean).join(" \u00B7 ");
+  prSub(c, j, st);
   const past = stages.filter(s => s.iv && s.id !== st.id && c.hist[s.id] && (c.hist[s.id].done || c.hist[s.id].iv));
   const txt = (k, label, ph = "") => `<div class="field"><label for="pr-${k}">${label}</label><input type="text" id="pr-${k}" data-c="${k}" value="${esc(c[k] || "")}"${ph ? ` placeholder="${esc(ph)}"` : ""} autocomplete="off"></div>`;
   $("#pr-body").innerHTML = `
@@ -10957,22 +11091,29 @@ function prRender(){
     </div>
     <div class="jr-sec">
       <h3>Interviews</h3>
-      ${st.iv ? `<div class="field pr-next"><label for="pr-iv">Next interview: ${esc(st.name)}, date and time</label><input type="datetime-local" id="pr-iv" value="${esc(h.iv || "")}">${h.iv && h.iv < plNow() ? `<span class="hint">That time has passed. Once you have the feedback, drag them on: the interview gets logged as done.</span>` : ""}</div>`
+      ${st.iv ? `<div class="field pr-next"><label for="pr-iv">Next interview: ${esc(st.name)}, date and time</label><input type="datetime-local" id="pr-iv" value="${esc(h.iv || "")}">${h.iv && h.iv < plNow() ? `<span class="hint">That time has passed. Once you have the feedback, drag them on: the interview gets logged as done.</span>` : ""}<label class="check pr-onsite"><input type="checkbox" id="pr-onsite"${plOnsite(st, h) ? " checked" : ""}> Onsite</label></div>`
         : `<p class="jr-meta" style="margin:0">${st.id === "submitted" ? "When the client asks to interview them, move them to Initial Request and book the date and time here." : "No interview to book at this stage."}</p>`}
       ${past.length ? `<div class="pr-hist"><span class="lbl">Completed interviews</span>${past.map(s => { const x = c.hist[s.id]; return `<div class="pr-hist-row"><span><b>${esc(s.name)}</b>${x.iv ? `<small>Booked for ${esc(plWhen(x.iv))}</small>` : ""}</span><label class="sr" for="pr-done-${s.id}">${esc(s.name)} interview done on</label><input type="date" id="pr-done-${s.id}" data-done="${s.id}" value="${esc(x.done || "")}" title="The day it happened"></div>`; }).join("")}</div>`
         : `<p class="jr-meta">Each interview they finish is kept here with its date as they move on.</p>`}
     </div>
     <div class="jr-sec">
       <h3>Candidate details</h3>
-      <div class="jr-2">
-        ${txt("title", "Current title")}${txt("employer", "Current employer")}${txt("location", "Location")}${txt("salary", "Salary expectation")}
+      <div class="jr-2" style="align-items:start">
+        ${txt("title", "Current title")}${txt("employer", "Current employer")}${txt("location", "Location")}<div class="field"><label for="pr-salary">Salary expectation</label><input type="text" id="pr-salary" data-c="salary" value="${esc(c.salary || "")}" placeholder="e.g. $150k base, or 150-165k" autocomplete="off"><span class="hint" id="pr-bill"></span></div>
+        <div class="field"><label for="pr-added">CV sent on</label><input type="date" id="pr-added" value="${esc(c.added || "")}" max="${isoToday()}"></div>
       </div>
       <div class="field" style="margin-top:10px"><label for="pr-otherIv">Other places they're interviewing</label><textarea id="pr-otherIv" class="pr-grow" data-c="otherIv" rows="2" placeholder="Company and stage, one per line">${esc(c.otherIv || "")}</textarea></div>
       <div class="field" style="margin-top:10px">${`<label for="pr-rank">Where this opportunity ranks for them</label><input type="text" id="pr-rank" data-c="rank" value="${esc(c.rank || "")}" placeholder="e.g. 1st of 3" autocomplete="off">`}</div>
       <div class="field" style="margin-top:10px"><label for="pr-resume">Resume</label><textarea id="pr-resume" class="pr-resume" data-c="resume" rows="6" placeholder="Paste their resume">${esc(c.resume || "")}</textarea></div>
     </div>`;
+  prBill();
   if (pr.open) $("#pr-body").querySelectorAll("textarea.pr-grow").forEach(ciGrow);   // a closed dialog has no size to measure yet
   prNotes(c, stages);
+}
+// What they'd bill, worked out as the salary is typed, so a misread number shows right away
+function prBill(){
+  const c = prCard(), fee = pipeline().byJob.get(PR.key)?.fee, pay = payRange(c.salary), b = billing(fee, [c.salary]);
+  $("#pr-bill").textContent = b.total ? `${+b.pct.toFixed(2)}% of ${moneyR(pay)} is ${moneyR(b.total)}` : c.salary?.trim() && !pay ? "I can't read a yearly figure in that yet. Try $150k." : !b.pct ? "Add Terms % to the job's record to see what they'd bill." : "";
 }
 function prNotes(c, stages){
   NOTE_PAGES.pipe.fields = prFields(c, stages); NOTES.pipe = c.notes || (c.notes = {});
@@ -10986,6 +11127,7 @@ wireNotes("pipe");
 $("#pr-body").addEventListener("input", e => {
   const el = e.target.closest("[data-c]"), c = prCard(); if (!el || !c) return;
   c[el.dataset.c] = el.value; plSave();
+  if (el.dataset.c === "salary") prBill();
   if (el.dataset.c === "name") $("#pr-h").textContent = el.value.trim() || "Candidate";
   if (el.classList.contains("pr-grow")) ciGrow(el);
 });
@@ -10994,6 +11136,13 @@ $("#pr-body").addEventListener("change", e => {
   const t = e.target;
   if (t.id === "pr-stage"){ const from = c.stage, logged = plMove(PR.key, c, t.value); prRender(); plRender(); plMovedToast(c, PR.key, from, logged); $("#pr-stage")?.focus(); return; }
   if (t.id === "pr-iv"){ (c.hist[c.stage] = c.hist[c.stage] || {}).iv = t.value; plSave(); plRender(); if (t.value) toast(`Interview booked for ${plWhen(t.value)}`); return; }
+  if (t.id === "pr-onsite"){ (c.hist[c.stage] = c.hist[c.stage] || {}).onsite = t.checked; plSave(); return; }
+  if (t.id === "pr-added"){
+    if (!t.value || t.value < "2000" || t.value > isoToday()) return;   // half-typed, or not sent yet
+    if (c.stage === "submitted") c.since = t.value;
+    c.added = t.value; (c.hist.submitted = c.hist.submitted || {}).in = t.value; plSave();
+    const st = plStages(PR.key); prSub(c, pipeline().byJob.get(PR.key), st.find(s => s.id === c.stage) || st[0]); return;
+  }
   if (t.dataset.done){ const x = c.hist[t.dataset.done] = c.hist[t.dataset.done] || {}; if (t.value) x.done = t.value; else delete x.done; plSave(); }
 });
 $("#pr-prev").addEventListener("click", () => { const c = prCard(); if (!c) return; c.showPrev = !c.showPrev; plSave(); prNotes(c, plStages(PR.key)); });
@@ -11015,7 +11164,7 @@ $("#pr-del").addEventListener("click", e => {
 $("#pr-close").addEventListener("click", () => pr.close());
 $("#pr-done").addEventListener("click", () => pr.close());
 pr.addEventListener("click", e => { if (e.target === pr) pr.close(); });
-pr.addEventListener("close", () => { PR = null; if (!$("#view-pipe").hidden) plRender(); });
+pr.addEventListener("close", () => { PR = null; if (!$("#view-pipe").hidden) plRender(); if (!$("#view-dashboard").hidden) renderDash(); });
 // After Cmd+Z: read the board back and redraw it, and the open record if it's still there
 function plAfterUndo(){
   if (pr.open){ if (prCard()) prRender(); else pr.close(); }
@@ -11331,7 +11480,7 @@ const UNDO = { back:[], fwd:[], g:null, cut:true, act:0, quiet:0, live:false, na
 // What isn't a decision: who's signed in, which page or fold is open, sort order, alerts, the news cache, the look
 const UNDO_SKIP = new Set(["md.user", "md.met", "md.voice", "md.view", "md.fold", "md.jobsort", "md.alerted", "md.news", "md.backup", "md.mi.open", "md.astro", "md.astro.fire", "md.thirdeye", "md.pipejob"]);
 const UNDO_NAME = { "md.jobstat":"the status change", "md.jobclosed":"the status change", "md.jobedit":"the job change", "md.todos":"the to-do change", "md.daily":"the to-do tick", "md.skip":"Not today",
-  "md.import":"the sheet change", "md.log":"the saved entry change", "md.entry":"the Middleton form change", "md.kpi":"the KPI change", "md.meet":"the calendar change", "md.checkin":"the Check In change",
+  "md.import":"the sheet change", "md.log":"the saved entry change", "md.entry":"the Middleton form change", "md.kpi":"the KPI change", "md.meet":"the calendar change", "md.mondayci":"the Check In change",
   "md.terms":"the Terms change", "md.source":"the Candidate Sourcing change", "md.match":"the Candidate Match change", "md.boolean":"the RIG change", "md.rules":"the Boolean rules change",
   "md.bulletRules":"the bullet rules change", "md.kwadd":"the keyword change", "md.kwskip":"the keyword change", "md.kwon":"the keyword change", "md.stalk":"the Ad Stalk change", "md.stalk.prompt":"the Ad Stalk prompt change",
   "md.screen":"the screening call change", "md.touch":"the call list change", "md.callnext":"the call list change", "md.bigwheel":"the Big Wheel change", "md.candgone":"the candidate removal",
@@ -11404,7 +11553,7 @@ function undoLoad(k){
     case "md.daily": DAILY_DONE = v || { day:"", done:[] }; break;
     case "md.skip": SKIP = v || { day:"", ids:[] }; break;
     case "md.kpi": KPI = Object.assign({ targets:{}, days:{} }, v || {}); break;
-    case "md.checkin": CHECKIN = v || []; break;
+    case "md.mondayci": CI = v || { html:"", day:"" }; break;
     case "md.meet": MEET = v || []; break;
     case "md.terms": TERMS = v || []; break;
     case "md.screen": fresh(SCR, { q:"", t:"", jd:"", cv:"", open:false, asked:[] }); break;
