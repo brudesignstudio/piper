@@ -813,6 +813,24 @@ button.tile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .log-resp .field label{font-size:12px}
 .log-resp textarea{min-height:0;font-size:14px}
 /* Terms Amendments */
+/* Commission Calculator */
+.cc-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cc-out > div{padding:12px 16px 14px;min-width:0}
+.cc-out > div + div{border-left:1px solid var(--line)}
+.cc-out span,.cc-out small{display:block;font-size:12.5px;color:var(--muted)}
+.cc-out b{display:block;margin:2px 0;font-family:var(--f-display);font-stretch:112%;font-size:26px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
+.cc-out .cc-total{background:var(--accent-soft)}
+.cc-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin-top:18px}
+.cc-tables > div{min-width:0}
+.cc-table th:nth-child(n+3),.cc-table td:nth-child(n+3),.cc-table tfoot td:nth-child(n+2){text-align:right}
+.cc-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-table tbody tr:not(.on) td{color:var(--muted)}
+.cc-table tfoot td{font-weight:600}
+.cc-table tfoot tr:last-child td{border-bottom:0}
+.cc-table tfoot .soft td{font-weight:400;color:var(--muted)}
+@media (max-width:960px){.cc-tables{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.cc-in,.cc-out{grid-template-columns:minmax(0,1fr)}.cc-out > div + div{border-left:0;border-top:1px solid var(--line)}.cc-table th,.cc-table td{padding-inline:4px}.cc-table th{letter-spacing:.02em}.cc-table tbody td:nth-child(2){white-space:normal;line-height:1.3}}
 .terms-table{width:100%;border-collapse:collapse;min-width:520px}
 .terms-table th,.terms-table td{border:1px solid var(--line-strong);padding:0;vertical-align:middle}
 .terms-table th{width:52%;padding:8px 10px;font-size:14px;font-weight:500;text-align:left;line-height:1.35}
@@ -2036,6 +2054,19 @@ body.demo #mmb{position:fixed;z-index:44;top:8vh;left:49vw;right:4.5vw;width:aut
             <button type="button" class="btn ghost" id="d-terms-clear">Clear</button>
             <button type="button" class="btn primary" id="d-terms-copy">Copy for Outlook</button>
           </div>
+        </div>
+
+        <div class="panel c12" id="d-comm-panel" data-fold="comm">
+          <div class="card-h"><h2>Commission Calculator</h2><small>What a deal pays you, band by band</small></div>
+          <div class="job-views" id="d-comm-levels" role="group" aria-label="Your level"></div>
+          <div class="cc-in" id="d-comm-in">
+            <div class="field"><label for="cc-deal">Deal amount</label><input type="text" id="cc-deal" data-cc="deal" placeholder="$25,000 or 25k" autocomplete="off" aria-describedby="cc-deal-h"><span class="hint" id="cc-deal-h">The fee the client pays, not the salary</span></div>
+            <div class="field"><label for="cc-month">Already billed this month</label><input type="text" id="cc-month" data-cc="month" placeholder="$0" autocomplete="off" aria-describedby="cc-month-h"><span class="hint" id="cc-month-h">Your other deals, so the first $10,000 is only left out once</span></div>
+            <div class="field"><label for="cc-quarter">Billed in earlier months this quarter</label><input type="text" id="cc-quarter" data-cc="quarter" placeholder="$0" autocomplete="off" aria-describedby="cc-quarter-h"><span class="hint" id="cc-quarter-h">Leave out this month</span></div>
+          </div>
+          <div class="cc-out" id="d-comm-out" aria-live="polite"></div>
+          <div class="cc-tables" id="d-comm-tables"></div>
+          <div class="row" style="margin-top:12px"><span class="grow"></span><button type="button" class="btn ghost" id="d-comm-clear">Clear</button></div>
         </div>
 
         <div class="panel c7" id="d-age-panel" data-fold="age">
@@ -7114,6 +7145,74 @@ $("#d-terms-copy").addEventListener("click", async () => {
   toast(await copyRich(html, text) ? "Copied. Paste it into your Outlook email." : "Copy was blocked by this browser.");
 });
 
+/* Commission Calculator. Rates are from the Commission & Earnings slides. Both schemes are banded like income tax:
+   each slice of billings pays its own band's rate. Monthly bands restart every month, quarterly bands every quarter.
+   The first $10k of a month and the first $65k of a quarter pay nothing, once each, however many deals there are. That's the
+   user's rule. The slide's two bonus examples come out higher because they pay band 2 on the first $65k; don't copy that. */
+const COMM_MONTH_TOPS = [10000, 35000, 60000, Infinity], COMM_QTR_TOPS = [65000, 85000, 150000, Infinity];
+const COMM_LEVELS = {
+  rc:{ name:"Recruitment Consultant", month:[0, 12.5, 15, 20], quarter:[0, 2, 4, 4] },
+  sc:{ name:"Senior Consultant", month:[0, 12.5, 17.5, 22.5], quarter:[0, 4, 10, 12] },
+  pc:{ name:"Principal Consultant", month:[0, 15, 20, 25], quarter:[0, 4, 10, 15] }
+};
+const commBlank = () => ({ level:"rc", deal:"", month:"", quarter:"" });
+const commLoad = v => { const c = Object.assign(commBlank(), v || {}); if (!COMM_LEVELS[c.level]) c.level = "rc"; return c; };
+let COMM = commLoad(store.get("md.comm", null));
+// "$25,000", "25000" and "25k" all read as 25,000. Empty is 0, anything else unreadable is null
+function commNum(text){
+  const s = String(text ?? "").replace(/[\s,$]/g, ""); if (!s) return 0;
+  const m = /^(\d+\.?\d*|\.\d+)([km])?$/i.exec(s); if (!m) return null;
+  return Math.round(Number(m[1]) * (m[2] ? (/k/i.test(m[2]) ? 1e3 : 1e6) : 1) * 100) / 100;
+}
+const commCents = n => Math.round((n + Number.EPSILON) * 100) / 100;
+function commBands(amount, tops, rates){
+  let lo = 0;
+  const rows = tops.map((hi, i) => { const inBand = commCents(Math.max(0, Math.min(amount, hi) - lo)), r = { lo, hi, rate:rates[i], inBand, pays:inBand * rates[i] / 100 }; lo = hi; return r; });
+  return { amount, rows, total:commCents(rows.reduce((n, r) => n + r.pays, 0)) };
+}
+const commMonthly = (level, amount) => commBands(amount, COMM_MONTH_TOPS, COMM_LEVELS[level].month);
+const commQuarterly = (level, amount) => commBands(amount, COMM_QTR_TOPS, COMM_LEVELS[level].quarter);
+// What one deal adds, on top of what's already billed in its month and quarter
+function commDeal(level, deal, month, quarter){
+  const m = commMonthly(level, month + deal), m0 = commMonthly(level, month), q = commQuarterly(level, quarter + month + deal), q0 = commQuarterly(level, quarter + month);
+  const addM = commCents(m.total - m0.total), addQ = commCents(q.total - q0.total);
+  return { m, m0, q, q0, addM, addQ, total:commCents(addM + addQ) };
+}
+const commMoney = n => "$" + n.toLocaleString("en-US", Number.isInteger(n) ? {} : { minimumFractionDigits:2, maximumFractionDigits:2 });
+function commTable(title, now, before, add, when){
+  const range = r => r.hi === Infinity ? `Over ${commMoney(r.lo)}` : `${commMoney(r.lo)} to ${commMoney(r.hi)}`;
+  return `<div class="age-h">${title}</div><div class="table-scroll"><table class="job-table cc-table"><thead><tr><th>Band</th><th>Billings</th><th>Rate</th><th>In band</th><th>Pays</th></tr></thead>
+    <tbody>${now.rows.map((r, i) => `<tr${r.inBand ? ` class="on"` : ""}><td>${i + 1}</td><td>${range(r)}</td><td>${r.rate}%</td><td>${r.inBand ? commMoney(r.inBand) : "\u2014"}</td><td>${r.inBand ? commMoney(commCents(r.pays)) : "\u2014"}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="3">${when} total</td><td>${commMoney(now.amount)}</td><td>${commMoney(now.total)}</td></tr>${before.amount ? `<tr class="soft"><td colspan="3">Before this deal</td><td>${commMoney(before.amount)}</td><td>${commMoney(before.total)}</td></tr><tr><td colspan="3">This deal adds</td><td>${commMoney(commCents(now.amount - before.amount))}</td><td>${commMoney(add)}</td></tr>` : ""}</tfoot></table></div>`;
+}
+function renderComm(){
+  $("#d-comm-levels").innerHTML = Object.entries(COMM_LEVELS).map(([id, l]) => `<button type="button" class="job-view" data-cc-level="${id}" aria-pressed="${id === COMM.level}">${l.name}</button>`).join("");
+  const v = {};
+  document.querySelectorAll("#d-comm-in [data-cc]").forEach(el => {
+    const k = el.dataset.cc, field = el.closest(".field"), hint = field.querySelector(".hint");
+    if (el.value !== COMM[k]) el.value = COMM[k];
+    v[k] = commNum(COMM[k]);
+    hint.dataset.say ||= hint.textContent;
+    field.classList.toggle("bad", v[k] == null); el.setAttribute("aria-invalid", String(v[k] == null));
+    hint.classList.toggle("err", v[k] == null); hint.textContent = v[k] == null ? "Type one dollar amount, like 25,000 or 25k" : hint.dataset.say;
+  });
+  const bad = Object.values(v).includes(null), d = bad ? null : commDeal(COMM.level, v.deal, v.month, v.quarter), left = d ? commCents(COMM_QTR_TOPS[0] - d.q.amount) : 0;
+  const box = (l, n, sub, cls = "") => `<div${cls}><span>${l}</span><b>${n}</b><small>${sub}</small></div>`;
+  $("#d-comm-out").innerHTML = bad ? box("Monthly commission", "\u2014", "") + box("Quarterly bonus", "\u2014", "") + box("This deal pays you", "\u2014", "", ` class="cc-total"`)
+    : box("Monthly commission", commMoney(d.addM), "From this deal")
+    + box("Quarterly bonus", commMoney(d.addQ), d.q.total ? "Added by this deal" : left ? `Starts after ${commMoney(left)} more this quarter` : "Starts with your next dollar this quarter")
+    + box("This deal pays you", commMoney(d.total), v.deal ? `${+(d.total / v.deal * 100).toFixed(2)}% of the deal` : "Enter a deal amount", ` class="cc-total"`);
+  $("#d-comm-tables").innerHTML = bad ? "" : `<div>${commTable("Monthly commission", d.m, d.m0, d.addM, "Month")}</div><div>${commTable("Quarterly bonus", d.q, d.q0, d.addQ, "Quarter")}</div>`;
+}
+const saveComm = () => { store.set("md.comm", COMM); renderComm(); };
+$("#d-comm-in").addEventListener("input", e => { const k = e.target.dataset.cc; if (k){ COMM[k] = e.target.value; saveComm(); } });
+$("#d-comm-levels").addEventListener("click", e => {
+  const id = e.target.closest("[data-cc-level]")?.dataset.ccLevel; if (!id) return;
+  COMM.level = id; saveComm(); $(`[data-cc-level="${id}"]`).focus();
+});
+$("#d-comm-clear").addEventListener("click", () => { COMM = { ...commBlank(), level:COMM.level }; saveComm(); $("#cc-deal").focus(); });
+renderComm();
+
 /* Candidate Sourcing: one record per person, each with its own number and its own copy button. The job match lives here only */
 const soBlank = job => ({ id:"s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), job:job || "", label:"", num:String(soNextNum(job || "")), need:false, name:"", phone:"", email:"", good:false, notfit:false, resume:false, submitted:false, reject:false, notes:"" });
 const soView = () => SO.job === "*" ? SO.rows : SO.rows.filter(r => r.job === SO.job);
@@ -8256,6 +8355,7 @@ function doAct(a){
 /* Commands, typed or spoken: "open the dashboard", "take me to RIG", "show me where to paste my sheet",
    "where are my KPIs". She goes there herself and lights up the spot. Specific spots win over page names. */
 const SPOTS = [
+  { k:/commission/, view:"dashboard", el:"#d-comm-panel", say:"Here's your Commission Calculator. Pick your level and type the deal." },
   { k:/check ?in|boss|monday (email|list)/, view:"dashboard", el:"#d-ci-panel", say:"Here's your Manager Check In, pulled from Pipeline." },
   { k:/kpi|log (my|today)|my numbers|daily targets?/, view:"dashboard", el:"#d-kpi-form", say:"Here's where you log today's KPIs." },
   { k:/news/, view:"dashboard", el:"#d-news", say:"Here's today's medical device news." },
@@ -8293,6 +8393,7 @@ function command(q){
   return SPOTS.find(x => x.k.test(q)) || PAGES.find(x => x.k.test(q)) || null;
 }
 const KB = [
+  { k:/commission|quarterly bonus/, a:"Commission Calculator, on the Dashboard. Pick your level, type the deal amount, and add what you've already billed this month and quarter: the rates go up in bands, so the same deal pays more later in a good month. You'll see the monthly commission, the quarterly bonus and the total.", act:{ label:"Open the calculator", view:"dashboard", scroll:"#d-comm-panel" } },
   { k:/paste.*(sheet|excel)|excel|spreadsheet|tracking sheet|import|unrepeated|de-?dup|call list/, a:"Middleton Method tab, Paste your sheet at the top. Copy the rows from Excel and paste: I list every job, every manager once by days since you last reached them, and the candidates. Tick who to call and they land on the dashboard.", act:{ label:"Open it", view:"middleton", open:"mi" } },
   { k:/screen(ing)?|transcript|questions? (for|to ask)|call questions/, a:"Candidate Notes tab, Screening call at the bottom. Paste the questions, read them off the numbered boxes on the call, then paste the transcript and the job description and copy it all out for the assessment.", act:{ label:"Open screening call", open:"scr" } },
   { k:/gap|fit score|score.*(resume|candidate)|resume|proof point|bullet|match/, a:"Candidate Match tab. Paste the resume: the keyword match is instant, the five proof points are drafted from the resume, and SPAM Check gives the keyword, hard requirements and niche scores and why they're a fit; Candidate Check adds the overall fit, the gaps and up to 15 screening questions in a copyable code block (none under a 75% fit).", act:{ label:"Open Candidate Match", view:"match" } },
@@ -8307,7 +8408,7 @@ const KB = [
   { k:/bullhorn|terms/, a:"Bullhorn Checked and Terms are the two boxes next to Entry # on the Middleton Method form. Bullhorn has to be ticked before an entry saves.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/middleton|save.*entry|log (a|the) (job|entry)|copy for excel/, a:"Middleton Method: log the company, position and hiring managers, save it, then copy it from Saved entries straight into your sheet.", act:{ label:"Open Middleton Method", view:"middleton" } },
   { k:/status|filled|unavailable|mark.*pulled|coworker|rejected|closed lost/, a:"Set each job's status in Every job at the bottom of the Dashboard: Trying to pull, Pulled, Pulled by Coworker, Company Rejected, Closed Won, Closed Lost (filled by a candidate you didn't introduce), Filled / unavailable, or No job ATM / Big Wheel.", act:{ label:"Show me", view:"dashboard", scroll:"#d-jobs" } },
-  { k:/dashboard|overview/, a:"The Dashboard: your counts, your To Do List, your calendar, your Manager Check In, your Terms Amendments, pipeline age, manager responses, daily KPIs and the medtech news.", act:{ label:"Open the Dashboard", view:"dashboard" } }
+  { k:/dashboard|overview/, a:"The Dashboard: your counts, your To Do List, your calendar, your Manager Check In, your Terms Amendments, your Commission Calculator, pipeline age, manager responses, daily KPIs and the medtech news.", act:{ label:"Open the Dashboard", view:"dashboard" } }
 ];
 /* Records: "pull up Acme", "open the Kestrel quality job", "show me Jane Doe", "what's the status of Silverline", or just a name.
    She finds the job record by its company, position, hiring manager or candidate and opens it. Several equally good matches come
@@ -11458,7 +11559,7 @@ const UNDO = { back:[], fwd:[], g:null, cut:true, act:0, quiet:0, live:false, na
 const UNDO_SKIP = new Set(["md.user", "md.met", "md.voice", "md.view", "md.fold", "md.jobsort", "md.alerted", "md.news", "md.backup", "md.mi.open", "md.astro", "md.astro.fire", "md.thirdeye", "md.pipejob"]);
 const UNDO_NAME = { "md.jobstat":"the status change", "md.jobclosed":"the status change", "md.jobedit":"the job change", "md.todos":"the to-do change", "md.daily":"the to-do tick", "md.skip":"Not today",
   "md.import":"the sheet change", "md.log":"the saved entry change", "md.entry":"the Middleton form change", "md.kpi":"the KPI change", "md.meet":"the calendar change", "md.mondayci":"the Check In change",
-  "md.terms":"the Terms change", "md.source":"the Candidate Sourcing change", "md.match":"the Candidate Match change", "md.boolean":"the RIG change", "md.rules":"the Boolean rules change",
+  "md.terms":"the Terms change", "md.comm":"the Commission Calculator change", "md.source":"the Candidate Sourcing change", "md.match":"the Candidate Match change", "md.boolean":"the RIG change", "md.rules":"the Boolean rules change",
   "md.bulletRules":"the bullet rules change", "md.kwadd":"the keyword change", "md.kwskip":"the keyword change", "md.kwon":"the keyword change", "md.stalk":"the Ad Stalk change", "md.stalk.prompt":"the Ad Stalk prompt change",
   "md.screen":"the screening call change", "md.touch":"the call list change", "md.callnext":"the call list change", "md.bigwheel":"the Big Wheel change", "md.candgone":"the candidate removal",
   "md.jobnotdup":"the duplicate choice", "md.llm":"the AI choice", "@jr":"the edit in this job record" };
@@ -11533,6 +11634,7 @@ function undoLoad(k){
     case "md.mondayci": CI = v || { html:"", day:"" }; break;
     case "md.meet": MEET = v || []; break;
     case "md.terms": TERMS = v || []; break;
+    case "md.comm": COMM = commLoad(v); break;
     case "md.screen": fresh(SCR, { q:"", t:"", jd:"", cv:"", open:false, asked:[] }); break;
     case "md.llm": LLM_ID = LLMS[v] ? v : "copilot"; break;
     case "md.pipe": PIPE = plLoad(v); break;
@@ -11548,6 +11650,7 @@ function undoRedraw(){
   renderStalk();
   scrQ.value = SCR.q; scrT.value = SCR.t; scrJd.value = SCR.jd; scrCv.value = SCR.cv; setScrOpen(!!SCR.open); renderScreen();
   applyLLM();
+  renderComm();
   afterJobChange();
   if (id && document.activeElement !== document.getElementById(id)){ const el = document.getElementById(id); if (el){ el.focus({ preventScroll:true }); try { if (at) el.setSelectionRange(...at); } catch(_){} } }
 }
